@@ -28,7 +28,16 @@ Verify from the workspace root with `git apply --reverse --check Customizations/
 
 ## Simulator model preview
 
-With both Pump Simulator and CGM Simulator configured, open Settings → Simulator → Insulin Model Comparison. Copy the reference and check that the dashed blue and solid orange curves overlap. Adjust peak, delay and duration individually. Exit and reopen to reset. Verify the row is absent with either simulator unconfigured. These temporary values only draw the preview. They never change pairing, predictions, IOB or delivery.
+With both Pump Simulator and CGM Simulator configured, open Settings → Simulator → Insulin Model Comparison. The Sliding Model switch starts off. The blue curve uses the selected default. Turn it on to overlay the dashed orange preview. Change the manual age or starting delay, peak and duration. Changing presets replaces the starting values. At 60 h the illustrative adjustments are +5, +12 and +60 minutes respectively. Fractional adjustments are included. With the switch off the graph returns to the unchanged default. The time axis spans both curves including delay. Leaving the screen resets the preview. The preview never changes pairing, predictions, IOB or delivery.
+
+If the original preview from f7c9417 is already applied, use only this upgrade once from the workspace root.
+
+```bash
+git pull --ff-only origin clay-dev &&
+git apply --check Customizations/SlidingUpgrade.patch &&
+git apply Customizations/SlidingUpgrade.patch &&
+git apply --reverse --check Customizations/ModelPreview.patch
+```
 
 For an existing customized checkout at 1f6bc00, update the workspace and apply only the preview patch once from the workspace root.
 

@@ -1,0 +1,166 @@
+diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
+index 1cdd51d..673896e 100644
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -989,35 +989,48 @@ private struct ClayModelPreview: View {
+     @State private var delay = 10
+     @State private var duration = 360
+ 
++    @State private var sliding = false
++    @State private var ageHours = 0
++
+     private var reference: Preset { presets[selection] }
++    private var age: Double { Double(ageHours) }
++    private var effectiveDelay: Double { sliding ? Double(delay) + age / 12 : reference.delay / 60 }
++    private var effectivePeak: Double { sliding ? Double(peak) + age / 5 : reference.peakActivity / 60 }
++    private var effectiveDuration: Double { sliding ? Double(duration) + age : reference.actionDuration / 60 }
++
++    private func copyPreset(_ index: Int) {
++        let preset = presets[index]
++        delay = Int(preset.delay / 60)
++        peak = Int(preset.peakActivity / 60)
++        duration = Int(preset.actionDuration / 60)
++    }
+ 
+     var body: some View {
+         Form {
+             Section {
+-                Text("Preview only. Changes reset when you leave and never affect Loop predictions, IOB or delivery.")
+-                Picker("Reference", selection: $selection) {
++                Picker("Default model", selection: Binding(
++                    get: { selection },
++                    set: { index in
++                        selection = index
++                        copyPreset(index)
++                    }
++                )) {
+                     ForEach(labels.indices, id: \.self) { i in
+                         Text(labels[i]).tag(i)
+                     }
+                 }
+-                Button("Copy reference to preview") {
+-                    peak = Int(reference.peakActivity / 60)
+-                    delay = Int(reference.delay / 60)
+-                    duration = Int(reference.actionDuration / 60)
+-                }
+-            }
+-            Section {
+-                Stepper("Peak  \(peak) min", value: $peak, in: 1...360)
+-                Stepper("Delay  \(delay) min", value: $delay, in: 0...180)
+-                Stepper("Duration  \(duration) min", value: $duration, in: 5...1440, step: 5)
+-            } footer: {
+-                Text("Peak is measured from the end of the delay. Duration excludes the delay.")
++                Toggle("Sliding Model", isOn: $sliding)
++                Text(sliding ? "Graph uses the sliding model at \(ageHours) h." : "Graph uses the default model. Aging is off.")
++                    .font(.subheadline).bold()
++                Text("Preview only. Loop predictions, IOB and delivery are unchanged. Leaving this screen resets the preview.")
++                    .font(.footnote).foregroundColor(.secondary)
+             }
++            if sliding { controls }
+             Section {
+-                if duration > 2 * peak + 1 {
++                if effectiveDuration > 2 * effectivePeak + 1 {
+                     comparison
+                 } else {
+-                    Text("Increase duration above \(2 * peak + 1) minutes or reduce peak to draw the curve.")
++                    Text("No preview. Increase duration or reduce peak. Duration must exceed twice the peak plus one minute.")
+                 }
+             } header: {
+                 Text("Effect remaining · 100% to 0%")
+@@ -1027,36 +1040,78 @@ private struct ClayModelPreview: View {
+         .navigationBarTitleDisplayMode(.inline)
+     }
+ 
++    private var controls: some View {
++        Section {
++            Stepper("Cannula age  \(ageHours) h", value: $ageHours, in: 0...96)
++            SwiftUI.Slider(value: Binding<Double>(get: { age }, set: { ageHours = Int($0.rounded()) }), in: 0...96, step: 1)
++                .accessibilityLabel("Simulated cannula age in hours")
++            Stepper("Delay  \(delay) min", value: $delay, in: 0...180)
++            Stepper("Peak  \(peak) min", value: $peak, in: 1...360)
++            Stepper("Duration  \(duration) min", value: $duration, in: 5...1440, step: 5)
++            Button("Reset to default at 0 h") {
++                copyPreset(selection)
++                ageHours = 0
++            }
++        } header: {
++            Text("Simulated age and starting values")
++        } footer: {
++            Text("Delay adds 1 min per 12 h, peak adds 1 min per 5 h and duration adds 1 min per hour. Partial intervals count. Peak and duration start after the delay.")
++        }
++    }
++
+     private var comparison: some View {
+         let model = LoopAlgorithm.ExponentialInsulinModel(
+-            actionDuration: Double(duration) * 60,
+-            peakActivityTime: Double(peak) * 60,
+-            delay: Double(delay) * 60
++            actionDuration: effectiveDuration * 60,
++            peakActivityTime: effectivePeak * 60,
++            delay: effectiveDelay * 60
+         )
+         let span = max(reference.effectDuration, model.effectDuration)
+         return VStack(alignment: .leading, spacing: 8) {
++            Text(sliding ? "Sliding Model · \(ageHours) h" : "Default · \(labels[selection])").bold()
++            Text("Delay \(effectiveDelay, specifier: "%.2f") · Peak \(effectivePeak, specifier: "%.2f") · Duration \(effectiveDuration, specifier: "%.2f") min")
++                .monospacedDigit()
+             GeometryReader { geometry in
+-                ZStack {
+-                    curve(size: geometry.size, span: span) { model.percentEffectRemaining(at: $0) }
+-                        .stroke(Color.orange, lineWidth: 3)
+-                    curve(size: geometry.size, span: span) { reference.percentEffectRemaining(at: $0) }
+-                        .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
++                let width = geometry.size.width
++                let minutes = span / 60
++                let step = max(60, (minutes * 46 / Double(max(1, width)) / 60).rounded(.up) * 60)
++                let ticks = Array(Swift.stride(from: 0.0, to: minutes, by: step)).filter {
++                    $0 == 0 || (minutes - $0) / minutes * Double(width) > 52
++                } + [minutes]
++                ZStack(alignment: .topLeading) {
++                    ForEach(ticks, id: \.self) { minute in
++                        let x = width * CGFloat(minute / minutes)
++                        Rectangle().fill(Color.secondary.opacity(0.24))
++                            .frame(width: 1, height: 150)
++                            .position(x: x, y: 75)
++                        Text(tickLabel(minute))
++                            .font(.caption2).monospacedDigit()
++                            .lineLimit(1).minimumScaleFactor(0.6)
++                            .frame(width: 52)
++                            .position(x: x, y: 164)
++                    }
++                    curve(size: CGSize(width: width, height: 150), span: span) { reference.percentEffectRemaining(at: $0) }
++                        .stroke(Color.blue, lineWidth: 2)
++                    if sliding {
++                        curve(size: CGSize(width: width, height: 150), span: span) { model.percentEffectRemaining(at: $0) }
++                            .stroke(Color.orange, style: StrokeStyle(lineWidth: 3, dash: [6, 4]))
++                    }
+                 }
++                .frame(width: width, height: 180)
+             }
+-            .frame(height: 150)
+-            .border(Color.secondary.opacity(0.3))
+-            HStack {
+-                Text("0 min")
+-                Spacer()
+-                Text("\(Int(span / 60)) min")
+-            }
+-            Text("Blue dashed · Reference")
+-            Text("Orange solid · Preview")
+-            Text("Preview peak at \(peak + delay) min · End at \(duration + delay) min")
++            .frame(height: 180)
++            .padding(.horizontal, 22)
++            Text("Elapsed time (minutes)").frame(maxWidth: .infinity)
++            Text("Blue solid · Default")
++            if sliding { Text("Orange dashed · Sliding Model") }
++            Text("Peak at \(effectiveDelay + effectivePeak, specifier: "%.2f") min · End at \(effectiveDuration + effectiveDelay, specifier: "%.2f") min")
+         }
+         .font(.footnote)
+     }
+ 
++    private func tickLabel(_ minutes: Double) -> String {
++        String(format: minutes == minutes.rounded() ? "%.0f" : "%.2f", minutes)
++    }
++
+     private func curve(size: CGSize, span: Double, remaining: (Double) -> Double) -> Path {
+         var path = Path()
+         for i in 0...240 {
