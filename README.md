@@ -2,7 +2,7 @@
 
 ## First checkout on a Mac
 
-Use a new folder to keep other builds intact. Run the following block once in Terminal. It stops on any failed step. The recursive clone fetches the pinned repositories. The single local patch adds the three customizations together. No Build Select, patch downloader, or Xcode build hook is involved.
+Use a new folder to keep other builds intact. Run the following block once in Terminal. It stops on any failed step. The recursive clone fetches the pinned repositories. The first patch adds the three customizations. The second adds the simulator preview. No Build Select, patch downloader, or Xcode build hook is involved.
 
 ```bash
 git clone --branch clay-dev --recurse-submodules https://github.com/culdeus/LoopWorkspace.git Loop-Clay &&
@@ -10,6 +10,9 @@ cd Loop-Clay &&
 git apply --check Customizations/Loop.patch &&
 git apply Customizations/Loop.patch &&
 git apply --reverse --check Customizations/Loop.patch &&
+git apply --check Customizations/ModelPreview.patch &&
+git apply Customizations/ModelPreview.patch &&
+git apply --reverse --check Customizations/ModelPreview.patch &&
 open LoopWorkspace.xcworkspace
 ```
 
@@ -22,6 +25,19 @@ Reopen `LoopWorkspace.xcworkspace` directly. Do not reapply the patch. A recursi
 The modified submodule working trees and three untracked .loopcustomization markers are expected. Git status at the workspace root does not capture edits inside submodules. Save any personal edits in their respective repositories before updating. Use a fresh sibling checkout for a new baseline. Avoid submodule update --remote, reset and clean on a customized checkout.
 
 Verify from the workspace root with `git apply --reverse --check Customizations/Loop.patch`. This only checks reversibility. For a clean comparison, clone the branch to another folder and omit the patch.
+
+## Simulator model preview
+
+With both Pump Simulator and CGM Simulator configured, open Settings → Simulator → Insulin Model Comparison. Copy the reference and check that the dashed blue and solid orange curves overlap. Adjust peak, delay and duration individually. Exit and reopen to reset. Verify the row is absent with either simulator unconfigured. These temporary values only draw the preview. They never change pairing, predictions, IOB or delivery.
+
+For an existing customized checkout at 1f6bc00, update the workspace and apply only the preview patch once from the workspace root.
+
+```bash
+git pull --ff-only origin clay-dev &&
+git apply --check Customizations/ModelPreview.patch &&
+git apply Customizations/ModelPreview.patch &&
+git apply --reverse --check Customizations/ModelPreview.patch
+```
 
 ## Included features and checks
 

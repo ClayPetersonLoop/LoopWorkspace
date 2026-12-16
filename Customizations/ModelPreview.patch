@@ -1,0 +1,121 @@
+diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
+index 54cc974..1cdd51d 100644
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -7,6 +7,8 @@
+ //
+ 
+ import HealthKit
++import struct LoopAlgorithm.ExponentialInsulinModel
++import enum LoopAlgorithm.ExponentialInsulinModelPreset
+ import LoopKit
+ import LoopKitUI
+ import MockKit
+@@ -79,6 +81,13 @@ struct SettingsView: View {
+             List {
+                 Group {
+                     loopSection
++                    if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
++                        Section {
++                            NavigationLink("Insulin Model Comparison") { ClayModelPreview() }
++                        } header: {
++                            Text("Simulator")
++                        }
++                    }
+                     if versionUpdateViewModel.softwareUpdateAvailable {
+                         softwareUpdateSection
+                     }
+@@ -969,3 +978,93 @@ struct DisplaySettingsView: View {
+         }
+     }
+ }
++
++// Local preview only. No settings store, device or prediction inputs.
++private struct ClayModelPreview: View {
++    private typealias Preset = LoopAlgorithm.ExponentialInsulinModelPreset
++    private let presets: [Preset] = [.rapidActingAdult, .rapidActingChild, .fiasp, .lyumjev, .afrezza]
++    private let labels = ["Rapid-acting adult", "Rapid-acting child", "Fiasp", "Lyumjev", "Afrezza"]
++    @State private var selection = 0
++    @State private var peak = 75
++    @State private var delay = 10
++    @State private var duration = 360
++
++    private var reference: Preset { presets[selection] }
++
++    var body: some View {
++        Form {
++            Section {
++                Text("Preview only. Changes reset when you leave and never affect Loop predictions, IOB or delivery.")
++                Picker("Reference", selection: $selection) {
++                    ForEach(labels.indices, id: \.self) { i in
++                        Text(labels[i]).tag(i)
++                    }
++                }
++                Button("Copy reference to preview") {
++                    peak = Int(reference.peakActivity / 60)
++                    delay = Int(reference.delay / 60)
++                    duration = Int(reference.actionDuration / 60)
++                }
++            }
++            Section {
++                Stepper("Peak  \(peak) min", value: $peak, in: 1...360)
++                Stepper("Delay  \(delay) min", value: $delay, in: 0...180)
++                Stepper("Duration  \(duration) min", value: $duration, in: 5...1440, step: 5)
++            } footer: {
++                Text("Peak is measured from the end of the delay. Duration excludes the delay.")
++            }
++            Section {
++                if duration > 2 * peak + 1 {
++                    comparison
++                } else {
++                    Text("Increase duration above \(2 * peak + 1) minutes or reduce peak to draw the curve.")
++                }
++            } header: {
++                Text("Effect remaining · 100% to 0%")
++            }
++        }
++        .navigationTitle("Insulin Model Comparison")
++        .navigationBarTitleDisplayMode(.inline)
++    }
++
++    private var comparison: some View {
++        let model = LoopAlgorithm.ExponentialInsulinModel(
++            actionDuration: Double(duration) * 60,
++            peakActivityTime: Double(peak) * 60,
++            delay: Double(delay) * 60
++        )
++        let span = max(reference.effectDuration, model.effectDuration)
++        return VStack(alignment: .leading, spacing: 8) {
++            GeometryReader { geometry in
++                ZStack {
++                    curve(size: geometry.size, span: span) { model.percentEffectRemaining(at: $0) }
++                        .stroke(Color.orange, lineWidth: 3)
++                    curve(size: geometry.size, span: span) { reference.percentEffectRemaining(at: $0) }
++                        .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
++                }
++            }
++            .frame(height: 150)
++            .border(Color.secondary.opacity(0.3))
++            HStack {
++                Text("0 min")
++                Spacer()
++                Text("\(Int(span / 60)) min")
++            }
++            Text("Blue dashed · Reference")
++            Text("Orange solid · Preview")
++            Text("Preview peak at \(peak + delay) min · End at \(duration + delay) min")
++        }
++        .font(.footnote)
++    }
++
++    private func curve(size: CGSize, span: Double, remaining: (Double) -> Double) -> Path {
++        var path = Path()
++        for i in 0...240 {
++            let fraction = Double(i) / 240
++            let value = remaining(span * fraction)
++            let point = CGPoint(x: size.width * CGFloat(fraction), y: size.height * CGFloat(1 - min(1, max(0, value))))
++            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
++        }
++        return path
++    }
++}
