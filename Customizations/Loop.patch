@@ -1,6 +1,72 @@
-Submodule Loop contains modified content
+diff --git a/Loop/Loop.xcodeproj/project.pbxproj b/Loop/Loop.xcodeproj/project.pbxproj
+index 59cf534..e1388ee 100644
+--- a/Loop/Loop.xcodeproj/project.pbxproj
++++ b/Loop/Loop.xcodeproj/project.pbxproj
+@@ -694,6 +694,7 @@
+ 		C1F8B243223E73FD00DD66CF /* BolusProgressTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F8B1D122375E4200DD66CF /* BolusProgressTableViewCell.swift */; };
+ 		C1FAD5192E7E0C3400F7FAD9 /* ChartPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAD5182E7E0C3100F7FAD9 /* ChartPageView.swift */; };
+ 		C1FB428C217806A400FAB378 /* StateColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FB428B217806A300FAB378 /* StateColorPalette.swift */; };
++		120490CB2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */; };
+ 		C1FB428F217921D600FAB378 /* PumpManagerUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FB428E217921D600FAB378 /* PumpManagerUI.swift */; };
+ 		C9A47B0180AAB1FC572D3EFE /* CriticalAlertAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A47B0175B13A9543390BC5 /* CriticalAlertAudioPlayer.swift */; };
+ 		C9A47B0280AAB1FC572D3EFF /* GlucoseAlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A47B0275B13A9543390BC6 /* GlucoseAlertManager.swift */; };
+@@ -703,6 +704,7 @@
+ 		CB1AF8155B1761A30ACA5591 /* Loop/Resources/Sounds/synth.caf in Resources */ = {isa = PBXBuildFile; fileRef = 83081FFB0497A4596F597830 /* Loop/Resources/Sounds/synth.caf */; };
+ 		D6E28676C2C7751C77C7F2FB /* Loop/Resources/Sounds/spring.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9471E156FC10D6D0FF219C77 /* Loop/Resources/Sounds/spring.caf */; };
+ 		DD3DBD292A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */; };
++		DDC065142B65871E0033FD88 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC065132B65871E0033FD88 /* Preferences.swift */; };
+ 		DDBD0002000000000000BD02 /* BuildDetails.plist in Resources */ = {isa = PBXBuildFile; fileRef = C1EE9E802A38D0FB0064784A /* BuildDetails.plist */; };
+ 		A1B2C3D42E8F000100000002 /* GuardAndRunwaySelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */; };
+ 		883675B93130EED04D819D0A /* SlowRetrospectiveCorrectionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */; };
+@@ -1546,6 +1548,7 @@
+ 		C1F8B1DB223862D500DD66CF /* BolusProgressTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = BolusProgressTableViewCell.xib; sourceTree = "<group>"; };
+ 		C1FAD5182E7E0C3100F7FAD9 /* ChartPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPageView.swift; sourceTree = "<group>"; };
+ 		C1FB428B217806A300FAB378 /* StateColorPalette.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StateColorPalette.swift; sourceTree = "<group>"; };
++		120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NegativeInsulinDamperSelectionView.swift; sourceTree = "<group>"; };
+ 		C1FB428E217921D600FAB378 /* PumpManagerUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpManagerUI.swift; sourceTree = "<group>"; };
+ 		C9A47B0175B13A9543390BC5 /* CriticalAlertAudioPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CriticalAlertAudioPlayer.swift; sourceTree = "<group>"; };
+ 		C9A47B0275B13A9543390BC6 /* GlucoseAlertManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GlucoseAlertManager.swift; sourceTree = "<group>"; };
+@@ -1595,6 +1598,7 @@
+ 		C9SCENED0000000000000002 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+ 		CE102E23D8C1C1291EF66387 /* PluginPickerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PluginPickerView.swift; sourceTree = "<group>"; };
+ 		DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegralRetrospectiveCorrectionSelectionView.swift; sourceTree = "<group>"; };
++		DDC065132B65871E0033FD88 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+ 		A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardAndRunwaySelectionView.swift; sourceTree = "<group>"; };
+ 		1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlowRetrospectiveCorrectionSelectionView.swift; sourceTree = "<group>"; };
+ 		DDC389FB2A2BC6670066E2E8 /* SettingsView+algorithmExperimentsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+algorithmExperimentsSection.swift"; sourceTree = "<group>"; };
+@@ -1950,6 +1954,7 @@
+ 				C1E3862428247B7100F561A4 /* StoredLoopNotRunningNotification.swift */,
+ 				4328E0311CFC068900E199AA /* WatchContext+LoopKit.swift */,
+ 				A987CD4824A58A0100439ADC /* ZipArchive.swift */,
++				DDC065132B65871E0033FD88 /* Preferences.swift */,
+ 				C4C16D18C8806FF48331134C /* InsulinDeliveryHistory.swift */,
+ 				12CD655083D4816F87B13463 /* SetupChange.swift */,
+ 				22F7AB4EB9F6CCDF1593CB2E /* OutcomesPackage.swift */,
+@@ -2295,6 +2300,7 @@
+ 				C1AF062229426300002C1B19 /* ManualGlucoseEntryRow.swift */,
+ 				DDC389FD2A2C4C830066E2E8 /* GlucoseBasedApplicationFactorSelectionView.swift */,
+ 				DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */,
++				120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */,
+ 				A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */,
+ 				1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */,
+ 				84DEB10C2C18FABA00170734 /* IOSFocusModesView.swift */,
+@@ -3864,12 +3870,14 @@
+ 				A1E47000000000000000A001 /* AlertHistoryView.swift in Sources */,
+ 				C9A47B0380AAB1FC572D3F00 /* GlucoseAlertSettingsView.swift in Sources */,
+ 				E9C00EF524C623EF00628F35 /* LoopSettings+Loop.swift in Sources */,
++				DDC065142B65871E0033FD88 /* Preferences.swift in Sources */,
+ 				D6813D4DB2F24BA1A3695167 /* TherapySettingsTextFormatter.swift in Sources */,
+ 				4389916B1E91B689000EEF90 /* ChartSettings+Loop.swift in Sources */,
+ 				C178249A1E1999FA00D9D25C /* CaseCountable.swift in Sources */,
+ 				C1F2CAAC2B7A980600D7F581 /* BasalRelativeDose.swift in Sources */,
+ 				B4F3D25124AF890C0095CE44 /* BluetoothStateManager.swift in Sources */,
+ 				1DDE273D24AEA4B000796622 /* SettingsViewModel.swift in Sources */,
++				120490CB2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift in Sources */,
+ 				FEEDB0000000000000000001 /* StatisticsViewModel.swift in Sources */,
+ 				414E7082E6A6B9DA8CD11EF3 /* CurrentSetupViewModel.swift in Sources */,
+ 				DD3DBD292A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift in Sources */,
 diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
-index d4d18635..f8c5d06a 100644
+index 8cae292..f90e496 100644
 --- a/Loop/Loop/Managers/DeviceDataManager.swift
 +++ b/Loop/Loop/Managers/DeviceDataManager.swift
 @@ -168,6 +168,15 @@ final class DeviceDataManager {
@@ -37,7 +103,7 @@ index d4d18635..f8c5d06a 100644
      }
  
      func updatePumpManagerBLEHeartbeatPreference() {
-@@ -1110,6 +1123,11 @@ extension DeviceDataManager: PumpManagerDelegate {
+@@ -1113,6 +1126,11 @@ extension DeviceDataManager: PumpManagerDelegate {
                      self.deliveryUncertaintyAlertManager?.clearAlert()
                  }
              }
@@ -49,7 +115,7 @@ index d4d18635..f8c5d06a 100644
          }
      }
  
-@@ -1200,6 +1218,7 @@ extension DeviceDataManager: PumpManagerOnboardingDelegate {
+@@ -1203,6 +1221,7 @@ extension DeviceDataManager: PumpManagerOnboardingDelegate {
          Task {
              await refreshDeviceData()
              settingsManager.storeSettings()
@@ -57,7 +123,7 @@ index d4d18635..f8c5d06a 100644
          }
      }
  
-@@ -1373,8 +1392,31 @@ extension DeviceDataManager : RemoteDataServicesManagerDelegate {
+@@ -1376,8 +1395,31 @@ extension DeviceDataManager : RemoteDataServicesManagerDelegate {
  
  extension DeviceDataManager: TherapySettingsViewModelDelegate {
      
@@ -90,7 +156,7 @@ index d4d18635..f8c5d06a 100644
      }
      
      func syncDeliveryLimits(deliveryLimits: DeliveryLimits) async throws -> DeliveryLimits
-@@ -1391,7 +1433,41 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
+@@ -1394,7 +1436,41 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
          return try await pumpManager?.syncDeliveryLimits(limits: deliveryLimits) ?? deliveryLimits
      }
  
@@ -132,7 +198,7 @@ index d4d18635..f8c5d06a 100644
          settingsManager.mutateLoopSettings { settings in
              settings.glucoseTargetRangeSchedule = therapySettings.glucoseTargetRangeSchedule
              settings.preMealTargetRange = therapySettings.correctionRangeOverrides?.preMeal
-@@ -1403,6 +1479,9 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
+@@ -1406,6 +1482,9 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
              settings.carbRatioSchedule = therapySettings.carbRatioSchedule
              settings.insulinSensitivitySchedule = therapySettings.insulinSensitivitySchedule
          }
@@ -142,7 +208,7 @@ index d4d18635..f8c5d06a 100644
      }
      
      func pumpSupportedIncrements() -> PumpSupportedIncrements? {
-@@ -1415,6 +1494,478 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
+@@ -1418,6 +1497,478 @@ extension DeviceDataManager: TherapySettingsViewModelDelegate {
      }
  }
  
@@ -621,7 +687,7 @@ index d4d18635..f8c5d06a 100644
  extension DeviceDataManager: DeviceSupportDelegate {
      var availableSupports: [SupportUI] { [cgmManager, pumpManager].compactMap { $0 as? SupportUI } }
  
-@@ -1458,7 +2009,15 @@ extension DeviceDataManager: PumpManagerDeliveryDelegate {
+@@ -1461,7 +2012,15 @@ extension DeviceDataManager: PumpManagerDeliveryDelegate {
      }
  }
  
@@ -639,7 +705,7 @@ index d4d18635..f8c5d06a 100644
  extension DeviceDataManager: BolusStateProvider {
      var bolusState: LoopKit.PumpManagerStatus.BolusState? {
 diff --git a/Loop/Loop/Managers/LoopAppManager.swift b/Loop/Loop/Managers/LoopAppManager.swift
-index ba0b6054..dc419199 100644
+index ba0b605..dc41919 100644
 --- a/Loop/Loop/Managers/LoopAppManager.swift
 +++ b/Loop/Loop/Managers/LoopAppManager.swift
 @@ -411,6 +411,7 @@ class LoopAppManager: NSObject {
@@ -681,8 +747,23 @@ index ba0b6054..dc419199 100644
               LoopNotificationCategory.requiredUpdate.rawValue:
              completionHandler([.badge, .sound, .list, .banner])
          default:
+diff --git a/Loop/Loop/Managers/LoopDataManager.swift b/Loop/Loop/Managers/LoopDataManager.swift
+index af3e088..86c058e 100644
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -577,6 +577,10 @@ extension LoopDataManager: LoopCycleHost {
+     var controllerStatus: StoredDosingDecision.ControllerStatus {
+         UIDevice.current.controllerStatus
+     }
++
++    var basalLockThreshold: LoopQuantity? {
++        Preferences.shared.isBasalLockEnabled ? Preferences.shared.basalLockThreshold : nil
++    }
+ }
+ 
+ extension LoopDataManager: PersistenceControllerDelegate {
 diff --git a/Loop/Loop/Managers/RemoteDataServicesManager.swift b/Loop/Loop/Managers/RemoteDataServicesManager.swift
-index 17a96a04..874e5a13 100644
+index 17a96a0..874e5a1 100644
 --- a/Loop/Loop/Managers/RemoteDataServicesManager.swift
 +++ b/Loop/Loop/Managers/RemoteDataServicesManager.swift
 @@ -798,6 +798,9 @@ extension RemoteDataServicesManager {
@@ -696,7 +777,7 @@ index 17a96a04..874e5a13 100644
      }
      
 diff --git a/Loop/Loop/Managers/ServicesManager.swift b/Loop/Loop/Managers/ServicesManager.swift
-index 2e9a0865..44d4b793 100644
+index 2e9a086..44d4b79 100644
 --- a/Loop/Loop/Managers/ServicesManager.swift
 +++ b/Loop/Loop/Managers/ServicesManager.swift
 @@ -30,6 +30,7 @@ class ServicesManager {
@@ -841,7 +922,7 @@ index 2e9a0865..44d4b793 100644
 +    }
 +}
 diff --git a/Loop/Loop/Managers/SettingsManager.swift b/Loop/Loop/Managers/SettingsManager.swift
-index caab4dff..918d9d95 100644
+index caab4df..918d9d9 100644
 --- a/Loop/Loop/Managers/SettingsManager.swift
 +++ b/Loop/Loop/Managers/SettingsManager.swift
 @@ -20,6 +20,8 @@ import os.log
@@ -1425,7 +1506,7 @@ index caab4dff..918d9d95 100644
      static var placeholder: SettingsManager {
          .init(
 diff --git a/Loop/Loop/Models/OutcomesPackage.swift b/Loop/Loop/Models/OutcomesPackage.swift
-index 2cfb6040..ce304a3b 100644
+index 2cfb604..ce304a3 100644
 --- a/Loop/Loop/Models/OutcomesPackage.swift
 +++ b/Loop/Loop/Models/OutcomesPackage.swift
 @@ -285,7 +285,7 @@ extension SetupChange.Item {
@@ -1446,8 +1527,96 @@ index 2cfb6040..ce304a3b 100644
          case .insulinType:
              return "insulinType"
          case .insulinModel:
+diff --git a/Loop/Loop/Models/PredictionInputEffect.swift b/Loop/Loop/Models/PredictionInputEffect.swift
+index bb703e5..1f070bc 100644
+--- a/Loop/Loop/Models/PredictionInputEffect.swift
++++ b/Loop/Loop/Models/PredictionInputEffect.swift
+@@ -20,8 +20,9 @@ struct PredictionInputEffect: OptionSet {
+     static let suspend          = PredictionInputEffect(rawValue: 1 << 4)
+     static let guardAndRunway   = PredictionInputEffect(rawValue: 1 << 5)
+     static let slowRetrospectiveCorrection = PredictionInputEffect(rawValue: 1 << 6)
++    static let damper           = PredictionInputEffect(rawValue: 1 << 7)
+ 
+-    static let all: PredictionInputEffect = [.carbs, .insulin, .momentum, .retrospection, .guardAndRunway, .slowRetrospectiveCorrection]
++    static let all: PredictionInputEffect = [.carbs, .insulin, .damper, .momentum, .retrospection, .guardAndRunway, .slowRetrospectiveCorrection]
+ 
+     var localizedTitle: String? {
+         switch self {
+@@ -29,6 +30,8 @@ struct PredictionInputEffect: OptionSet {
+             return NSLocalizedString("Carbohydrates", comment: "Title of the prediction input effect for carbohydrates")
+         case [.insulin]:
+             return NSLocalizedString("Insulin", comment: "Title of the prediction input effect for insulin")
++        case [.damper]:
++            return NSLocalizedString("Negative Insulin Damper", comment: "Title of the prediction input effect for negative insulin damper")
+         case [.momentum]:
+             return NSLocalizedString("Glucose Momentum", comment: "Title of the prediction input effect for glucose momentum")
+         case [.retrospection]:
+@@ -50,6 +53,8 @@ struct PredictionInputEffect: OptionSet {
+             return String(format: NSLocalizedString("Carbs Absorbed (g) ÷ Carb Ratio (g/U) × Insulin Sensitivity (%1$@/U)", comment: "Description of the prediction input effect for carbohydrates. (1: The glucose unit string)"), unit.localizedShortUnitString)
+         case [.insulin]:
+             return String(format: NSLocalizedString("Insulin Absorbed (U) × Insulin Sensitivity (%1$@/U)", comment: "Description of the prediction input effect for insulin"), unit.localizedShortUnitString)
++        case [.damper]:
++            return NSLocalizedString("Reduces increases in glucose. The damper is stronger when there is more negative insulin", comment: "Description of the prediction input effect for negative insulin damper")
+         case [.momentum]:
+             return NSLocalizedString("15 min glucose regression coefficient (b₁), continued with decay over 30 min", comment: "Description of the prediction input effect for glucose momentum")
+         case [.retrospection]:
+diff --git a/Loop/Loop/Models/Preferences.swift b/Loop/Loop/Models/Preferences.swift
+new file mode 100644
+index 0000000..b03befc
+--- /dev/null
++++ b/Loop/Loop/Models/Preferences.swift
+@@ -0,0 +1,49 @@
++//
++//  Preferences.swift
++//  Loop
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import Foundation
++import LoopKit
++
++struct Preferences: PreferencesProvider {
++
++    static var shared = Preferences()
++
++    private init() {}
++
++    // Basal Lock Threshold
++    var basalLockThreshold: LoopQuantity {
++        get {
++            let key = "basalLockThreshold"
++            if let value = UserDefaults.standard.value(forKey: key) as? Double {
++                return LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: value)
++            } else {
++                return LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 250)
++            }
++        }
++        set {
++            let key = "basalLockThreshold"
++            let value = newValue.doubleValue(for: .milligramsPerDeciliter)
++            UserDefaults.standard.set(value, forKey: key)
++        }
++    }
++
++    // Basal Lock Enabled
++    var isBasalLockEnabled: Bool {
++        get {
++            let key = "isBasalLockEnabled"
++            if UserDefaults.standard.object(forKey: key) == nil {
++                return false
++            }
++            return UserDefaults.standard.bool(forKey: key)
++        }
++        set {
++            let key = "isBasalLockEnabled"
++            UserDefaults.standard.set(newValue, forKey: key)
++        }
++    }
++}
 diff --git a/Loop/Loop/Models/SetupChange.swift b/Loop/Loop/Models/SetupChange.swift
-index af71fa67..2163d365 100644
+index af71fa6..2163d36 100644
 --- a/Loop/Loop/Models/SetupChange.swift
 +++ b/Loop/Loop/Models/SetupChange.swift
 @@ -12,7 +12,10 @@ import LoopAlgorithm
@@ -1507,8 +1676,98 @@ index af71fa67..2163d365 100644
          }
          if !sameRanges(a.preMealTargetRange.map { [$0] }, b.preMealTargetRange.map { [$0] }) {
              items.append(.therapySetting(.preMealCorrectionRangeOverride))
+diff --git a/Loop/Loop/View Controllers/PredictionTableViewController.swift b/Loop/Loop/View Controllers/PredictionTableViewController.swift
+index 77a0cae..e79766e 100644
+--- a/Loop/Loop/View Controllers/PredictionTableViewController.swift	
++++ b/Loop/Loop/View Controllers/PredictionTableViewController.swift	
+@@ -81,6 +81,8 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
+ 
+     private var slowRetrospectiveCorrection: SlowRetrospectiveCorrectionOutput?
+ 
++    private var negativeInsulinDamper: Double?
++
+     private var refreshContext = RefreshContext.all
+ 
+     private var chartStartDate: Date {
+@@ -132,6 +134,7 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
+         totalRetrospectiveCorrection = algoOutput?.effects.totalRetrospectiveCorrectionEffect.map { LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: $0) }
+         self.guardAndRunway = algoOutput?.guardAndRunway
+         self.slowRetrospectiveCorrection = algoOutput?.slowRetrospectiveCorrection
++        self.negativeInsulinDamper = algoInput?.negativeInsulinDamper
+ 
+         let predictedGlucose = algoOutput?.predictedGlucose ?? []
+         self.glucoseChart.setPredictedGlucoseValues(predictedGlucose.map(\.loopKit))
+@@ -144,7 +147,7 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
+ 
+         do {
+             let sensitivityMultiplier = self.selectedInputs.contains(.slowRetrospectiveCorrection) ? self.slowRetrospectiveCorrection?.multiplier ?? 1 : 1
+-            let glucose = try algoInput?.predictGlucose(effectsOptions: self.selectedInputs.algorithmEffectOptions, sensitivityMultiplier: sensitivityMultiplier) ?? []
++            let glucose = try self.alternatePrediction(for: algoInput, sensitivityMultiplier: sensitivityMultiplier)
+             self.glucoseChart.setAlternatePredictedGlucoseValues(glucose.map(\.loopKit))
+         } catch {
+             self.refreshContext.update(with: .status)
+@@ -213,12 +216,38 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
+ 
+     // Removed .suspend from this list; LoopAlgorithm needs updates to support this. Also review
+     // for better ways to support desired use cases. https://github.com/LoopKit/Loop/pull/2026
+-    private lazy var availableInputs: [PredictionInputEffect] = [.carbs, .insulin, .momentum, .retrospection]
++    private lazy var availableInputs: [PredictionInputEffect] = [.carbs, .insulin]
++        + (UserDefaults.standard.negativeInsulinDamperEnabled ? [.damper] : [])
++        + [.momentum, .retrospection]
+         + (UserDefaults.standard.guardAndRunwayEnabled ? [.guardAndRunway] : [])
+         + (UserDefaults.standard.slowRetrospectiveCorrectionEnabled ? [.slowRetrospectiveCorrection] : [])
+ 
+     private var selectedInputs = PredictionInputEffect.all
+ 
++    /// The prediction for the selected effects, including the Negative Insulin Damper experiment's
++    /// isolated-effect display when only that row is selected.
++    private func alternatePrediction(for algoInput: StoredDataAlgorithmInput?, sensitivityMultiplier: Double) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
++        guard let algoInput else { return [] }
++        if selectedInputs == [.damper], let damper = algoInput.negativeInsulinDamper {
++            // Show the damper's isolated downward effect relative to the full (undamped) prediction.
++            let baseline = try algoInput.predictGlucose(effectsOptions: PredictionInputEffect.all.algorithmEffectOptions, sensitivityMultiplier: slowRetrospectiveCorrection?.multiplier ?? 1, applyNegativeInsulinDamper: false)
++            var damped = [LoopAlgorithm.PredictedGlucoseValue]()
++            var value = 0.0
++            for (offset, element) in baseline.enumerated() {
++                if offset == 0 {
++                    value = element.mgdl
++                    damped.append(element)
++                    continue
++                }
++                let delta = element.mgdl - baseline[offset - 1].mgdl
++                if delta > 0 { value -= damper * delta }
++                damped.append(LoopAlgorithm.PredictedGlucoseValue(startDate: element.startDate, mgdl: value))
++            }
++            return damped
++        }
++        return try algoInput.predictGlucose(effectsOptions: selectedInputs.algorithmEffectOptions, sensitivityMultiplier: sensitivityMultiplier, applyNegativeInsulinDamper: selectedInputs.contains(.damper))
++    }
++
+     override func numberOfSections(in tableView: UITableView) -> Int {
+         return Section.allCases.count
+     }
+@@ -284,6 +313,19 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
+ 
+         var subtitleText = input.localizedDescription(forGlucoseUnit: glucoseChart.glucoseUnit) ?? ""
+ 
++        if input == .damper, let negativeInsulinDamper = negativeInsulinDamper {
++            let formatter = NumberFormatter()
++            formatter.minimumIntegerDigits = 1
++            formatter.maximumFractionDigits = 1
++            formatter.maximumSignificantDigits = 2
++
++            let damper = String(
++                format: NSLocalizedString("Damper Strength: %1$@%%", comment: "Format string describing damper strength. (1: damper strength percentage)"),
++                formatter.string(from: NSNumber(value: 100 * negativeInsulinDamper)) ?? "?"
++            )
++            subtitleText = String(format: "%@\n%@", subtitleText, damper)
++        }
++
+         if input == .retrospection,
+             let lastDiscrepancy = retrospectiveGlucoseDiscrepancies?.last,
+             let currentGlucose = loopDataManager.latestGlucose
 diff --git a/Loop/Loop/View Controllers/StatusTableViewController.swift b/Loop/Loop/View Controllers/StatusTableViewController.swift
-index a6f9d469..b21c7302 100644
+index a6f9d46..b21c730 100644
 --- a/Loop/Loop/View Controllers/StatusTableViewController.swift	
 +++ b/Loop/Loop/View Controllers/StatusTableViewController.swift	
 @@ -427,6 +427,40 @@ final class StatusTableViewController: LoopChartsTableViewController {
@@ -1677,7 +1936,7 @@ index a6f9d469..b21c7302 100644
          guard let pumpManager = deviceManager.pumpManager as? PumpManagerUI else {
              return
 diff --git a/Loop/Loop/Views/CurrentSetupView.swift b/Loop/Loop/Views/CurrentSetupView.swift
-index 358ea92b..6ef3d4e3 100644
+index 358ea92..6ef3d4e 100644
 --- a/Loop/Loop/Views/CurrentSetupView.swift
 +++ b/Loop/Loop/Views/CurrentSetupView.swift
 @@ -268,8 +268,12 @@ extension SetupChange {
@@ -1694,8 +1953,88 @@ index 358ea92b..6ef3d4e3 100644
          case .insulinType:
              return NSLocalizedString("Insulin Type", comment: "Setup change item for the insulin type")
          case .insulinModel:
+diff --git a/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift b/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift
+new file mode 100644
+index 0000000..f1b3597
+--- /dev/null
++++ b/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift
+@@ -0,0 +1,42 @@
++//
++//  NegativeInsulinDamperSelectionView.swift
++//  Loop
++//
++//  Created by Moti Nisenson-Ken on 16/10/2024.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++import Foundation
++import SwiftUI
++import LoopKit
++import LoopKitUI
++
++struct NegativeInsulinDamperSelectionView: View {
++   @Binding var isNegativeInsulinDamperEnabled: Bool
++
++   public var body: some View {
++       ScrollView {
++           VStack(spacing: 10) {
++               Text(NSLocalizedString("Negative Insulin Damper", comment: "Title for negative insulin damper experiment description"))
++                   .font(.headline)
++                   .padding(.bottom, 20)
++
++               Divider()
++
++               Text(NSLocalizedString("Negative Insulin Damper (NID) is used to mitigate the effects of temporarily increased insulin sensitivity. Such increases can result in spending significant times beneath target and eventually going low. Loop may erroneously predict glucose going too high, resulting in excess insulin being delivered. To counteract this, NID acts as a dynamic damper on increases to  predicted glucose. The strength of this damper is controlled by the total predicted rise in glucose due to negative insulin. The greater the amount of negative insulin, the stronger the damper and the bigger the reductions. The calculation is done with a 15 minute lag.", comment: "Description of Negative Insulin Damper toggle."))
++                   .foregroundColor(.secondary)
++               Divider()
++
++               Toggle(NSLocalizedString("Enable Negative Insulin Damper", comment: "Title for Negative Insulin Damper toggle"), isOn: $isNegativeInsulinDamperEnabled)
++                   .padding(.top, 20)
++           }
++           .padding()
++       }
++       .navigationBarTitleDisplayMode(.inline)
++   }
++
++   struct NegativeInsulinDamperSelectionView_Previews: PreviewProvider {
++       static var previews: some View {
++           NegativeInsulinDamperSelectionView(isNegativeInsulinDamperEnabled: .constant(true))
++       }
++   }
++}
+diff --git a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
+index 61f0ede..d9d0234 100644
+--- a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
++++ b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
+@@ -10,6 +10,7 @@ import Foundation
+ import SwiftUI
+ import LoopKit
+ import LoopKitUI
++import LoopCore
+ 
+ extension SettingsView {
+     internal var algorithmExperimentsSection: some View {
+@@ -58,6 +59,7 @@ public struct ExperimentRow: View {
+ public struct ExperimentsSettingsView: View {
+     @AppStorage(UserDefaults.Key.GlucoseBasedApplicationFactorEnabled.rawValue) private var isGlucoseBasedApplicationFactorEnabled = false
+     @AppStorage(UserDefaults.Key.IntegralRetrospectiveCorrectionEnabled.rawValue) private var isIntegralRetrospectiveCorrectionEnabled = false
++    @AppStorage(UserDefaults.negativeInsulinDamperEnabledKey) private var isNegativeInsulinDamperEnabled = false
+     @AppStorage(UserDefaults.Key.GuardAndRunwayEnabled.rawValue) private var isGuardAndRunwayEnabled = false
+     @AppStorage(UserDefaults.Key.SlowRetrospectiveCorrectionEnabled.rawValue) private var isSlowRetrospectiveCorrectionEnabled = false
+     var automaticDosingStrategy: AutomaticDosingStrategy
+@@ -99,6 +101,11 @@ public struct ExperimentsSettingsView: View {
+                         name: NSLocalizedString("Integral Retrospective Correction", comment: "Title of integral retrospective correction experiment"),
+                         enabled: isIntegralRetrospectiveCorrectionEnabled)
+                 }
++                NavigationLink(destination: NegativeInsulinDamperSelectionView(isNegativeInsulinDamperEnabled: $isNegativeInsulinDamperEnabled)) {
++                    ExperimentRow(
++                        name: NSLocalizedString("Negative Insulin Damper", comment: "Title of negative insulin damper experiment"),
++                        enabled: isNegativeInsulinDamperEnabled)
++                }
+                 Text(NSLocalizedString("About 2 weeks with the same setup is a good amount of time to see a change in outcomes such as time in range and lows. Over just a few days, ordinary day-to-day variation can hide or exaggerate the effect.", comment: "Suggested length of time to try an algorithm experiment setup."))
+                     .font(.footnote)
+                     .foregroundColor(.secondary)
 diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
-index 3664cdea..bfc71189 100644
+index 3664cde..54cc974 100644
 --- a/Loop/Loop/Views/SettingsView.swift
 +++ b/Loop/Loop/Views/SettingsView.swift
 @@ -55,6 +55,7 @@ struct SettingsView: View {
@@ -1706,7 +2045,25 @@ index 3664cdea..bfc71189 100644
          }
      }
      
-@@ -156,6 +157,10 @@ struct SettingsView: View {
+@@ -62,6 +63,7 @@ struct SettingsView: View {
+     @State private var alert: Destination.Alert?
+     @State private var sheet: Destination.Sheet?
+     @State private var pluginSelection: (() -> Void)?
++    @State private var showingPreferences = false
+     @State private var setupChange: SetupChange?
+     
+     var localizedAppNameAndVersion: String
+@@ -94,6 +96,9 @@ struct SettingsView: View {
+                     if FeatureFlags.allowExperimentalFeatures {
+                         favoriteFoodsSection
+                     }
++                    if FeatureFlags.allowExperimentalFeatures {
++                        preferencesSection
++                    }
+                     if (viewModel.pumpManagerSettingsViewModel.isTestingDevice || viewModel.cgmManagerSettingsViewModel.isTestingDevice) && viewModel.showDeleteTestData {
+                         deleteDataSection
+                     }
+@@ -156,6 +161,10 @@ struct SettingsView: View {
                          }
                      case .favoriteFoods:
                          FavoriteFoodsView(insightsDelegate: viewModel.favoriteFoodInsightsDelegate)
@@ -1717,7 +2074,7 @@ index 3664cdea..bfc71189 100644
                      }
                  }
                  .environmentObject(displayGlucosePreference)
-@@ -481,6 +486,13 @@ extension SettingsView {
+@@ -481,6 +490,13 @@ extension SettingsView {
                  .accessibilityIdentifier("button_TherapySettings")
              }
  
@@ -1731,8 +2088,30 @@ index 3664cdea..bfc71189 100644
              ForEach(pluginMenuItems.filter {$0.section == .configuration}) { item in
                  item.view
              }
+@@ -564,6 +580,21 @@ extension SettingsView {
+                         descriptiveText: "Simplify Carb Entry")
+         }
+     }
++
++    private var preferencesSection: some View {
++        Section {
++            LargeButton(action: { showingPreferences = true },
++                        includeArrow: true,
++                        imageView: Image(systemName: "gearshape.fill").font(.system(size: 30, weight: .bold)),
++                        label: NSLocalizedString("Preferences", comment: "Title text for button to Preferences"),
++                        descriptiveText: NSLocalizedString("Customize your Loop experience by adjusting additional settings", comment: "Descriptive text for Preferences"))
++        }
++        .sheet(isPresented: $showingPreferences) {
++            PreferencesView(viewModel: PreferencesViewModel(preferencesProvider: Preferences.shared))
++                .environmentObject(displayGlucosePreference)
++                .environment(\.dismissAction, { showingPreferences = false })
++        }
++    }
+     
+     @ViewBuilder
+     private func pluginPickerView(for picker: Destination.PluginPicker) -> some View {
 diff --git a/Loop/LoopCore/LoopSettings.swift b/Loop/LoopCore/LoopSettings.swift
-index 43d1afa9..c0143955 100644
+index 43d1afa..c014395 100644
 --- a/Loop/LoopCore/LoopSettings.swift
 +++ b/Loop/LoopCore/LoopSettings.swift
 @@ -43,7 +43,25 @@ public struct LoopSettings: Equatable {
@@ -1843,9 +2222,540 @@ index 43d1afa9..c0143955 100644
      }
  }
  
-Submodule LoopKit contains modified content
+diff --git a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
+index 908cd55..d436c5d 100644
+--- a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
++++ b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
+@@ -139,7 +139,7 @@ public extension StoredDataAlgorithmInput {
+     }
+ 
+     /// `sensitivityMultiplier` is slow retrospective correction's, from the algorithm's last run.
+-    func predictGlucose(effectsOptions: AlgorithmEffectsOptions = .all, sensitivityMultiplier: Double = 1) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
++    func predictGlucose(effectsOptions: AlgorithmEffectsOptions = .all, sensitivityMultiplier: Double = 1, applyNegativeInsulinDamper: Bool = true) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
+         try validateCarbScheduleCoverage()
+         let prediction = Algorithm.generatePrediction(
+             start: predictionStart,
+@@ -155,7 +155,8 @@ public extension StoredDataAlgorithmInput {
+             useIntegralRetrospectiveCorrection: self.useIntegralRetrospectiveCorrection,
+             useMidAbsorptionISF: true,
+             carbAbsorptionModel: self.carbAbsorptionModel.model,
+-            experiments: experiments
++            experiments: experiments,
++            negativeInsulinDamper: applyNegativeInsulinDamper ? negativeInsulinDamper : nil
+         )
+         return prediction.glucose
+     }
+@@ -430,7 +431,7 @@ public extension StoredDataAlgorithmInput {
+         }
+ 
+ 
+-        return StoredDataAlgorithmInput(
++        var input = StoredDataAlgorithmInput(
+             glucoseHistory: glucose,
+             doses: dosesWithModel,
+             carbEntries: carbEntries,
+@@ -451,6 +452,12 @@ public extension StoredDataAlgorithmInput {
+             experiments: experiments,
+             volatilityBaseline: volatilityBaseline,
+             slowRetrospectiveCorrectionLevel: slowRetrospectiveCorrectionLevel)
++
++        if UserDefaults.standard.negativeInsulinDamperEnabled {
++            input.negativeInsulinDamper = input.computeNegativeInsulinDamper()
++        }
++
++        return input
+     }
+ }
+ 
+diff --git a/Loop/LoopCore/Managers/LoopCycle.swift b/Loop/LoopCore/Managers/LoopCycle.swift
+index c804fa5..592bd53 100644
+--- a/Loop/LoopCore/Managers/LoopCycle.swift
++++ b/Loop/LoopCore/Managers/LoopCycle.swift
+@@ -135,6 +135,14 @@ public protocol LoopCycleHost: AnyObject {
+ 
+     /// The device's battery, for the dosing decisions it stores.
+     var controllerStatus: StoredDosingDecision.ControllerStatus { get }
++
++    /// Basal Lock: while glucose is above this threshold, the temp basal does not drop below the
++    /// scheduled rate. Nil when Basal Lock is off.
++    var basalLockThreshold: LoopKit.LoopQuantity? { get }
++}
++
++extension LoopCycleHost {
++    public var basalLockThreshold: LoopKit.LoopQuantity? { nil }
+ }
+ 
+ public final class LoopCycle {
+@@ -319,6 +327,18 @@ public final class LoopCycle {
+                 let scheduledBasalRate = input.basal.closestPrior(to: loopBaseTime)!.value
+                 let activeOverride = host.overrideHistory.activeOverride(at: loopBaseTime)
+ 
++                // Basal Lock: while glucose is above the threshold, don't let the temp basal
++                // drop below the scheduled rate.
++                var shouldApplyBasalLock = false
++                if let basalLockThreshold = host.basalLockThreshold, let latestGlucose = input.glucoseHistory.last {
++                    shouldApplyBasalLock = latestGlucose.quantity > basalLockThreshold
++                        && basal.unitsPerHour < scheduledBasalRate
++                }
++                if shouldApplyBasalLock {
++                    // unrounded on purpose: must equal the neutralBasalRate passed below
++                    basal = type(of: basal).init(unitsPerHour: scheduledBasalRate, duration: Algorithm.tempBasalDuration)
++                }
++
+                 let basalAdjustment = basal.loopKit.adjustForCurrentDelivery(
+                     at: loopBaseTime,
+                     neutralBasalRate: scheduledBasalRate,
+@@ -329,6 +349,9 @@ public final class LoopCycle {
+ 
+                 if let basalAdjustment {
+                     recommendationToEnact.basalAdjustment = basalAdjustment.algorithm
++                    if shouldApplyBasalLock {
++                        recommendationToEnact.direction = .neutral // no longer a reduction
++                    }
+                 }
+ 
+                 output.recommendationResult = .success(.init(automatic: recommendationToEnact))
+diff --git a/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift b/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
+index 1ee23f2..2ee57cc 100644
+--- a/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
++++ b/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
+@@ -62,4 +62,102 @@ public struct StoredDataAlgorithmInput: AlgorithmInput {
+     public var volatilityBaseline: Double? = nil
+ 
+     public var slowRetrospectiveCorrectionLevel: Double? = nil
++
++    public var negativeInsulinDamper: Double? = nil
++}
++
++// MARK: - Negative Insulin Damper (algorithm experiment)
++
++extension UserDefaults {
++    public static let negativeInsulinDamperEnabledKey = "com.loopkit.algorithmExperiments.negativeInsulinDamperEnabled"
++
++    public var negativeInsulinDamperEnabled: Bool {
++        get {
++            bool(forKey: Self.negativeInsulinDamperEnabledKey)
++        }
++        set {
++            set(newValue, forKey: Self.negativeInsulinDamperEnabledKey)
++        }
++    }
++}
++
++extension StoredDataAlgorithmInput {
++    static func calculateNegativeInsulinDamperAlpha(_ anchorAlpha: Double, _ anchorPoint: Double, _ marginalSlope: Double, _ posDeltaSum: Double) -> Double {
++        let linearScaleSlope = (1.0 - anchorAlpha)/anchorPoint // how alpha scales down in the linear scale region
++
++        // the slope in the linear scale region of alpha * posDeltaSum is 1 - 2*linearScaleSlope*posDeltaSum.
++        // the transitionPoint is where we transition from linear scale region to marginalSlope. The slope is continuous at this point
++        let transitionPoint = (1 - marginalSlope) / (2 * linearScaleSlope)
++
++        if posDeltaSum < transitionPoint { // linear scaling region
++            return 1 - linearScaleSlope * posDeltaSum
++        } else { // marginal slope region
++            let transitionValue = (1 - linearScaleSlope * transitionPoint) * transitionPoint
++            return (transitionValue + marginalSlope * (posDeltaSum - transitionPoint)) / posDeltaSum
++        }
++    }
++
++    /// The Negative Insulin Damper coefficient in [0,1] for this input, or nil.
++    /// The predicted future rise attributable to negative insulin (delivery below scheduled basal,
++    /// up to 15 minutes ago) sets the damper strength.
++    func computeNegativeInsulinDamper() -> Double? {
++        guard let latestGlucose = glucoseHistory.last else { return nil }
++        let anchorDate = latestGlucose.startDate
++        let lastDoseStartDate = anchorDate.addingTimeInterval(.minutes(-15))
++
++        // Predicted insulin glucose-effect of everything delivered up to 15 minutes ago
++        // (doses starting later are dropped, basal-type doses trimmed at t-15, boluses kept whole).
++        let annotatedDoses = doses
++            .trimmed(to: lastDoseStartDate)
++            .annotated(with: basal)
++
++        // Fail safe (disable the damper) rather than trip glucoseEffects' ISF-coverage
++        // preconditionFailure, which would crash automated dosing.
++        for dose in annotatedDoses {
++            guard let isf = sensitivityMgdlPerUnit.closestPrior(to: dose.startDate), isf.endDate >= dose.startDate else {
++                return nil
++            }
++        }
++
++        let effects = annotatedDoses.glucoseEffects(insulinSensitivityHistoryMgdlPerUnit: sensitivityMgdlPerUnit, from: anchorDate.addingTimeInterval(.minutes(-5)))
++
++        // Sum of positive 5-min deltas — the predicted future rise from negative insulin.
++        var posDeltaSum = 0.0
++        for (offset, effect) in effects.enumerated() where offset > 0 {
++            let delta = effect.mgdl - effects[offset - 1].mgdl
++            posDeltaSum += max(0, delta)
++        }
++
++        guard let isfMgdlPerUnit = sensitivityMgdlPerUnit.closestPrior(to: anchorDate)?.value,
++              let basalRate = basal.closestPrior(to: anchorDate)?.value else {
++            return nil
++        }
++
++        // anchorScale is ~1 hour for rapid-acting adult, ~44 min for ultra-rapid insulins.
++        let model = (recommendationInsulinModel as? AlgorithmInsulinModel)?.model
++        let anchorScale: Double
++        if let expModel = model as? LoopKit.ExponentialInsulinModel {
++            anchorScale = 0.8 * expModel.peakActivityTime.hours
++        } else if let preset = model as? LoopKit.ExponentialInsulinModelPreset {
++            anchorScale = 0.8 * preset.peakActivity.hours
++        } else if let expModel = recommendationInsulinModel as? LoopAlgorithm.ExponentialInsulinModel {
++            anchorScale = 0.8 * expModel.peakActivityTime.hours
++        } else if let preset = recommendationInsulinModel as? LoopAlgorithm.ExponentialInsulinModelPreset {
++            anchorScale = 0.8 * preset.peakActivity.hours
++        } else {
++            anchorScale = 1.0
++        }
++
++        let marginalSlope = 0.05
++        let anchorAlpha = 0.75
++        // anchorPoint is unaffected by overrides (the basal and ISF multipliers cancel out).
++        let anchorPoint = anchorScale * basalRate * isfMgdlPerUnit
++
++        // A 0 U/hr basal segment would make anchorPoint 0 → NaN → constant 95% damping; disable instead.
++        guard anchorPoint > 0 else { return nil }
++
++        let alpha = Self.calculateNegativeInsulinDamperAlpha(anchorAlpha, anchorPoint, marginalSlope, posDeltaSum)
++        // alpha should never be less than marginalSlope
++        return max(0, 1 - max(marginalSlope, alpha))
++    }
+ }
+diff --git a/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift b/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
+index da31827..4a973e9 100644
+--- a/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
++++ b/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
+@@ -60,6 +60,7 @@ public protocol AlgorithmInput {
+     /// on an input holding the experiment's whole window. When set, the run uses it instead of computing the
+     /// level, so the input needs only the usual history. When nil the level is computed from this input.
+     var slowRetrospectiveCorrectionLevel: Double? { get }
++    var negativeInsulinDamper: Double? { get } // Optional negative-insulin-damper coefficient in [0,1]; nil = disabled
+ }
+ 
+ public extension AlgorithmInput {
+@@ -67,6 +68,7 @@ public extension AlgorithmInput {
+     var experiments: Set<ExperimentOption> { [] }
+     var volatilityBaseline: Double? { nil }
+     var slowRetrospectiveCorrectionLevel: Double? { nil }
++    var negativeInsulinDamper: Double? { nil }
+ }
+ 
+ extension AlgorithmInput {
+diff --git a/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift b/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
+index 7f9be8b..e366b13 100644
+--- a/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
++++ b/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
+@@ -179,7 +179,8 @@ public struct Algorithm {
+         gradualTransitionsThreshold: Double? = 40.0,
+         momentumVelocityMaximumMgdlPerMinute: Double? = nil,
+         emulation: AlgorithmEmulationOptions = AlgorithmEmulationOptions(),
+-        experiments: Set<ExperimentOption> = []
++        experiments: Set<ExperimentOption> = [],
++        negativeInsulinDamper: Double? = nil
+     ) -> LoopPrediction<CarbType> where CarbType: CarbEntry, GlucoseType: GlucoseSampleValue, InsulinDoseType: InsulinDose {
+         generatePrediction(
+             start: start,
+@@ -198,7 +199,8 @@ public struct Algorithm {
+             gradualTransitionsThreshold: gradualTransitionsThreshold,
+             momentumVelocityMaximum: momentumVelocityMaximumMgdlPerMinute.map { LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: $0) },
+             emulation: emulation,
+-            experiments: experiments
++            experiments: experiments,
++            negativeInsulinDamper: negativeInsulinDamper
+         )
+     }
+ 
+@@ -219,7 +221,8 @@ public struct Algorithm {
+         gradualTransitionsThreshold: Double? = 40.0,
+         momentumVelocityMaximum: LoopQuantity? = nil,
+         emulation: AlgorithmEmulationOptions = AlgorithmEmulationOptions(),
+-        experiments: Set<ExperimentOption> = []
++        experiments: Set<ExperimentOption> = [],
++        negativeInsulinDamper: Double? = nil
+     ) -> LoopPrediction<CarbType> where CarbType: CarbEntry, GlucoseType: GlucoseSampleValue, InsulinDoseType: InsulinDose {
+ 
+         var prediction: [PredictedGlucoseValue] = []
+@@ -393,6 +396,26 @@ public struct Algorithm {
+                 effects: effects
+             )
+ 
++            // Negative Insulin Damper: multiply positive prediction deltas by (1 - damper),
++            // leaving negative deltas untouched. The coefficient is computed by the app
++            // and is nil (no-op) unless the experiment is enabled.
++            if let damper = negativeInsulinDamper {
++                let alpha = 1 - damper
++                var dampedPrediction = [PredictedGlucoseValue]()
++                var value = 0.0
++                for (offset, element) in prediction.enumerated() {
++                    if offset == 0 {
++                        value = element.quantity.doubleValue(for: .milligramsPerDeciliter)
++                        dampedPrediction.append(element)
++                        continue
++                    }
++                    let delta = element.quantity.doubleValue(for: .milligramsPerDeciliter) - prediction[offset - 1].quantity.doubleValue(for: .milligramsPerDeciliter)
++                    value += delta > 0 ? alpha * delta : delta
++                    dampedPrediction.append(PredictedGlucoseValue(startDate: element.startDate, quantity: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: value)))
++                }
++                prediction = dampedPrediction
++            }
++
+             // Dosing requires prediction entries at least as long as the insulin model duration.
+             // If our prediction is shorter than that, then extend it here.
+             let finalDate = start.addingTimeInterval(InsulinMath.defaultInsulinActivityDuration)
+@@ -901,7 +924,8 @@ public struct Algorithm {
+             carbAbsorptionModel: input.carbAbsorptionModel.model,
+             gradualTransitionsThreshold: input.gradualTransitionsThreshold,
+             emulation: input.emulation ?? AlgorithmEmulationOptions(),
+-            experiments: input.experiments
++            experiments: input.experiments,
++            negativeInsulinDamper: input.negativeInsulinDamper
+         )
+     }
+ 
+diff --git a/LoopKit/LoopKit.xcodeproj/project.pbxproj b/LoopKit/LoopKit.xcodeproj/project.pbxproj
+index ed5af46..3aa236d 100644
+--- a/LoopKit/LoopKit.xcodeproj/project.pbxproj
++++ b/LoopKit/LoopKit.xcodeproj/project.pbxproj
+@@ -870,6 +870,13 @@
+ 		C1FAEC1D264AD6B400A3250B /* DeviceStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAEC1C264AD6B400A3250B /* DeviceStatusBadge.swift */; };
+ 		C1FAEC1F264AE12700A3250B /* UIImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B47ECF8725DC20810024A54D /* UIImage.swift */; };
+ 		C1FAEC21264AEEA300A3250B /* UIImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAEC20264AEEA300A3250B /* UIImage.swift */; };
++		DD13BC702C3C71A70062313B /* BasalLockEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */; };
++		DD13BC722C3C74CD0062313B /* PreferencesGuardrailWarning.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */; };
++		DD28B3712B80C074001044D4 /* PreferencesSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28B3702B80C074001044D4 /* PreferencesSetting.swift */; };
++		DD545A5B2B80ECB900915F95 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A5A2B80ECB900915F95 /* PreferencesView.swift */; };
++		DD545A5F2B80EFA900915F95 /* PreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */; };
++		DD545A652B814CA800915F95 /* PreferencesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A642B814CA800915F95 /* PreferencesProvider.swift */; };
++		DD545A692B8BCF8E00915F95 /* Guardrail+Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */; };
+ 		E0E99C342C0E7AD300F9300C /* ConfirmationToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E99C332C0E7AD300F9300C /* ConfirmationToggle.swift */; };
+ 		E0E99C392C0E80C200F9300C /* LoopCircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E99C382C0E80C200F9300C /* LoopCircleView.swift */; };
+ 		E9077D2724ACD59F0066A88D /* InformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9077D2624ACD59F0066A88D /* InformationView.swift */; };
+@@ -1827,6 +1834,13 @@
+ 		C1FAC06228C7B0A100754AE2 /* reservoir_iob_test.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = reservoir_iob_test.json; sourceTree = "<group>"; };
+ 		C1FAEC1C264AD6B400A3250B /* DeviceStatusBadge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceStatusBadge.swift; sourceTree = "<group>"; };
+ 		C1FAEC20264AEEA300A3250B /* UIImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImage.swift; sourceTree = "<group>"; };
++		DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BasalLockEditor.swift; sourceTree = "<group>"; };
++		DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesGuardrailWarning.swift; sourceTree = "<group>"; };
++		DD28B3702B80C074001044D4 /* PreferencesSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesSetting.swift; sourceTree = "<group>"; };
++		DD545A5A2B80ECB900915F95 /* PreferencesView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
++		DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesViewModel.swift; sourceTree = "<group>"; };
++		DD545A642B814CA800915F95 /* PreferencesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesProvider.swift; sourceTree = "<group>"; };
++		DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Guardrail+Preferences.swift"; sourceTree = "<group>"; };
+ 		E0E99C332C0E7AD300F9300C /* ConfirmationToggle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConfirmationToggle.swift; sourceTree = "<group>"; };
+ 		E0E99C382C0E80C200F9300C /* LoopCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopCircleView.swift; sourceTree = "<group>"; };
+ 		E9077D2624ACD59F0066A88D /* InformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationView.swift; sourceTree = "<group>"; };
+@@ -2129,6 +2143,7 @@
+ 			isa = PBXGroup;
+ 			children = (
+ 				B4C004B2241085DB00B40429 /* ActionButton.swift */,
++				DD545A592B80EC9500915F95 /* Preferences Editors */,
+ 				89AF78C524482268002B4FCC /* ActionButtonStyle.swift */,
+ 				C1E4B307242E995200E70CCB /* ActivityIndicator.swift */,
+ 				89BE75CA2464BC2000B145D9 /* AlertContent.swift */,
+@@ -2304,6 +2319,7 @@
+ 				C187338229B9486200519CDF /* TimeInterval.swift */,
+ 				C187339629B9488300519CDF /* TimeZone.swift */,
+ 				C187339729B9488300519CDF /* UUID.swift */,
++				DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */,
+ 				842E40282F22D8C6000CCCE0 /* Character+IsEmoji.swift */,
+ 			);
+ 			path = Extensions;
+@@ -2517,6 +2533,8 @@
+ 				43CACE0D2247F89100F90AF5 /* WeakSynchronizedSet.swift */,
+ 				B4A2ABEE2AAB5160007E3EC1 /* Pluggable.swift */,
+ 				C0F1A7E12F06000100AB0001 /* PluginConfigurationSharing.swift */,
++				DD28B3702B80C074001044D4 /* PreferencesSetting.swift */,
++				DD545A642B814CA800915F95 /* PreferencesProvider.swift */,
+ 				840A2F102C0F9882003D5E90 /* LoopCompletionFreshness.swift */,
+ 				08EC944C0D4386A9C074AB47 /* LoopUnit.swift */,
+ 				26DD4BC775696C6B469C1E56 /* LoopQuantity.swift */,
+@@ -3018,6 +3036,7 @@
+ 			isa = PBXGroup;
+ 			children = (
+ 				C10759A12E4E3F2900EFF99A /* Environment+FeatureFlags.swift */,
++				DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */,
+ 				B455F3A325FF7FF0000ED456 /* CorrectionRangeOverridesEditorViewModel.swift */,
+ 				B4B7C1BB2604E3FC007379F6 /* CorrectionRangeScheduleEditorViewModel.swift */,
+ 				B4D4C20C25F95A8700DA809D /* DisplayGlucosePreference.swift */,
+@@ -3149,6 +3168,16 @@
+ 			path = Resources;
+ 			sourceTree = "<group>";
+ 		};
++		DD545A592B80EC9500915F95 /* Preferences Editors */ = {
++			isa = PBXGroup;
++			children = (
++				DD545A5A2B80ECB900915F95 /* PreferencesView.swift */,
++				DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */,
++				DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */,
++			);
++			path = "Preferences Editors";
++			sourceTree = "<group>";
++		};
+ 		E9077D2824ACD5AA0066A88D /* Information Screens */ = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -3845,6 +3874,7 @@
+ 				842E404B2F22EAD8000CCCE0 /* EditPresetView.swift in Sources */,
+ 				A9D3FF0B2A6C198C000C891D /* CGPoint.swift in Sources */,
+ 				B429D66E24BF7255003E1B4A /* UIImage.swift in Sources */,
++				DD13BC722C3C74CD0062313B /* PreferencesGuardrailWarning.swift in Sources */,
+ 				B46B62A923FF05F8001E69BA /* LabeledNumberInput.swift in Sources */,
+ 				842E40502F22ED57000CCCE0 /* ExistingPresetInsulinNeedsEdit.swift in Sources */,
+ 				892155152245C57E009112BC /* SegmentedGaugeBarLayer.swift in Sources */,
+@@ -3884,6 +3914,7 @@
+ 				A9D3FF042A6C1944000C891D /* PredictedGlucoseChart.swift in Sources */,
+ 				C1DE4C2125A253BD007065F8 /* Color.swift in Sources */,
+ 				898E6E702241EDB70019E459 /* PercentageTextFieldTableViewController.swift in Sources */,
++				DD13BC702C3C71A70062313B /* BasalLockEditor.swift in Sources */,
+ 				89CAB36D24C9EC98009EE3CE /* Keyboard.swift in Sources */,
+ 				89186C0724BF7FC70003D0F3 /* Guardrail+UI.swift in Sources */,
+ 				84EE97B32D7A59AE00D5E941 /* ManualBolusDoseChartLayer.swift in Sources */,
+@@ -3942,6 +3973,7 @@
+ 				B46B62B323FF0E62001E69BA /* SelectableLabel.swift in Sources */,
+ 				89FC6893245A2D680075CF59 /* ScheduleItemView.swift in Sources */,
+ 				43BA716F201E49220058961E /* FoodEmojiDataSource.swift in Sources */,
++				DD545A5F2B80EFA900915F95 /* PreferencesViewModel.swift in Sources */,
+ 				E9077D2724ACD59F0066A88D /* InformationView.swift in Sources */,
+ 				E94141D024C8F31C0096C326 /* DeliveryLimitsEditor.swift in Sources */,
+ 				1452F4BA2A85266500F8B9E4 /* CarbQuantityRow.swift in Sources */,
+@@ -4011,6 +4043,7 @@
+ 				43BA717D201EE7090058961E /* GlucoseRangeTableViewCell.swift in Sources */,
+ 				B455F3A425FF7FF0000ED456 /* CorrectionRangeOverridesEditorViewModel.swift in Sources */,
+ 				A9D3FF002A6C1944000C891D /* ChartConstants.swift in Sources */,
++				DD545A5B2B80ECB900915F95 /* PreferencesView.swift in Sources */,
+ 				89BE75CB2464BC2000B145D9 /* AlertContent.swift in Sources */,
+ 				43BA7184201EE7090058961E /* TextFieldTableViewController.swift in Sources */,
+ 				1452F4B22A8521CD00F8B9E4 /* TextFieldRow.swift in Sources */,
+@@ -4107,6 +4140,7 @@
+ 				89AE222F228BC68000BDFD85 /* DoseProgressTimerEstimator.swift in Sources */,
+ 				43D8FDF61C7290350073BE78 /* DailyQuantitySchedule.swift in Sources */,
+ 				43D8FDF51C7290350073BE78 /* CarbRatioSchedule.swift in Sources */,
++				DD545A652B814CA800915F95 /* PreferencesProvider.swift in Sources */,
+ 				89AE222C228BC66E00BDFD85 /* Locked.swift in Sources */,
+ 				432CF87120D76D5A0066B889 /* GlucoseDisplayable.swift in Sources */,
+ 				A919889F2355016B00B75EEE /* DosingDecisionStore.swift in Sources */,
+@@ -4177,7 +4211,9 @@
+ 				840A2DD32E399BD400D4E245 /* Modelv5ToModelv6.xcmappingmodel in Sources */,
+ 				433BC7A720523DB7000B1200 /* NewGlucoseSample.swift in Sources */,
+ 				4322B78E202FA2B30002837D /* InsulinMath.swift in Sources */,
++				DD28B3712B80C074001044D4 /* PreferencesSetting.swift in Sources */,
+ 				840A2D822E39649500D4E245 /* ModelMappingv4v5Tov6Policy.swift in Sources */,
++				DD545A692B8BCF8E00915F95 /* Guardrail+Preferences.swift in Sources */,
+ 				C17F39D023CE34B100FA1113 /* StoredDeviceLogEntry.swift in Sources */,
+ 				43B17C89208EEC0B00AC27E9 /* HealthStoreUnitCache.swift in Sources */,
+ 				A912BE29245B9CD500CBE199 /* SettingsObject+CoreDataClass.swift in Sources */,
+diff --git a/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift b/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift
+new file mode 100644
+index 0000000..c466ec5
+--- /dev/null
++++ b/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift
+@@ -0,0 +1,17 @@
++//
++//  Guardrail+Preferences.swift
++//  LoopKit
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import Foundation
++
++public extension Guardrail where Value == LoopQuantity {
++    static let basalLockThreshold = Guardrail(
++        absoluteBounds: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 200)...LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 300),
++        recommendedBounds: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 220)...LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 300),
++        startingSuggestion: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 250)
++    )
++}
+diff --git a/LoopKit/LoopKit/PreferencesProvider.swift b/LoopKit/LoopKit/PreferencesProvider.swift
+new file mode 100644
+index 0000000..d0f2a39
+--- /dev/null
++++ b/LoopKit/LoopKit/PreferencesProvider.swift
+@@ -0,0 +1,14 @@
++//
++//  PreferencesProvider.swift
++//  LoopKit
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import Foundation
++
++public protocol PreferencesProvider {
++    var basalLockThreshold: LoopQuantity { get set }
++    var isBasalLockEnabled: Bool { get set }
++}
+diff --git a/LoopKit/LoopKit/PreferencesSetting.swift b/LoopKit/LoopKit/PreferencesSetting.swift
+new file mode 100644
+index 0000000..3cdd912
+--- /dev/null
++++ b/LoopKit/LoopKit/PreferencesSetting.swift
+@@ -0,0 +1,60 @@
++//
++//  PreferencesSetting.swift
++//  LoopKit
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import Foundation
++
++public enum PreferencesSetting {
++    case basalLock
++}
++
++extension PreferencesSetting: Equatable { }
++
++public extension PreferencesSetting {
++    var title: String {
++        switch self {
++        case .basalLock:
++            return LocalizedString("Basal Lock", comment: "Title text for basal lock setting")
++        }
++    }
++
++    var smallTitle: String {
++        return title
++    }
++
++    func descriptiveText(appName: String) -> String {
++        switch self {
++        case .basalLock:
++            return String(format: LocalizedString("Basal Lock prevents the basal rate from being throttled if the blood glucose is above a certain level.", comment: "Descriptive text for basal lock (1: app name)"), appName)
++        }
++    }
++}
++
++// MARK: Guardrails
++public extension PreferencesSetting {
++    var guardrailCaptionForLowValue: String {
++        switch self {
++        case .basalLock:
++            return LocalizedString("The value you have entered is lower than what is typically recommended.", comment: "Descriptive text for guardrail low value warning for basal lock")
++        }
++    }
++
++    var guardrailCaptionForHighValue: String {
++        switch self {
++        case .basalLock:
++            return LocalizedString("The value you have entered is higher than what is typically recommended.", comment: "Descriptive text for guardrail high value warning for basal lock")
++        }
++    }
++
++    var guardrailCaptionForOutsideValues: String {
++        return LocalizedString("The value you have entered for Basal Lock is outside of the recommended range.", comment: "Descriptive text for guardrail outside value warning for basal lock")
++    }
++
++    var guardrailSaveWarningCaption: String {
++        return LocalizedString("Please note that this value is outside of the recommended range.", comment: "Descriptive text for saving settings outside the recommended range for basal lock")
++    }
++}
 diff --git a/LoopKit/LoopKit/Service/RemoteDataService.swift b/LoopKit/LoopKit/Service/RemoteDataService.swift
-index 68eba13d..c1b96cbd 100644
+index 68eba13..c1b96cb 100644
 --- a/LoopKit/LoopKit/Service/RemoteDataService.swift
 +++ b/LoopKit/LoopKit/Service/RemoteDataService.swift
 @@ -159,3 +159,26 @@ public extension RemoteDataService {
@@ -1875,7 +2785,514 @@ index 68eba13d..c1b96cbd 100644
 +    /// Replaces the scheduled profile switches when the current list matches `expectedFingerprint`.
 +    func saveRemoteScheduledProfileSwitches(_ entries: [ScheduledProfileSwitch], expectedFingerprint: String, request: RemoteRequest?) async throws
 +}
-Submodule LoopOnboarding contains modified content
+diff --git a/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift b/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift
+new file mode 100644
+index 0000000..ae6b6f3
+--- /dev/null
++++ b/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift
+@@ -0,0 +1,33 @@
++//
++//  PreferencesViewModel.swift
++//  LoopKitUI
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import Foundation
++import LoopKit
++
++public class PreferencesViewModel: ObservableObject {
++    @Published var basalLockThreshold: LoopQuantity
++    @Published var isBasalLockEnabled: Bool
++
++    private var preferencesProvider: PreferencesProvider
++
++    public init(preferencesProvider: PreferencesProvider) {
++        self.preferencesProvider = preferencesProvider
++        self.basalLockThreshold = preferencesProvider.basalLockThreshold
++        self.isBasalLockEnabled = preferencesProvider.isBasalLockEnabled
++    }
++
++    func updateBasalLockThreshold(_ newValue: LoopQuantity) {
++        preferencesProvider.basalLockThreshold = newValue
++        self.basalLockThreshold = newValue
++    }
++
++    func updateBasalLockEnabled(_ newValue: Bool) {
++        preferencesProvider.isBasalLockEnabled = newValue
++        self.isBasalLockEnabled = newValue
++    }
++}
+diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift
+new file mode 100644
+index 0000000..33cd167
+--- /dev/null
++++ b/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift	
+@@ -0,0 +1,221 @@
++//
++//  BasalLockEditor.swift
++//  LoopKitUI
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import SwiftUI
++import LoopKit
++
++public struct BasalLockEditor: View {
++    @EnvironmentObject private var displayGlucosePreference: DisplayGlucosePreference
++
++    @Environment(\.dismissAction) var dismiss
++    @Environment(\.authenticate) var authenticate
++    @Environment(\.appName) private var appName
++
++    let viewModel: PreferencesViewModel
++    let didSave: (() -> Void)?
++
++    @State private var userDidTap: Bool = false
++    @State private var isBasalLockEnabled: Bool
++    @State private var threshold: LoopQuantity
++    @State private var isEditing = false
++    @State private var showingConfirmationAlert = false
++
++    private var initialValue: LoopQuantity {
++        viewModel.basalLockThreshold
++    }
++
++    public init(preferencesViewModel: PreferencesViewModel, didSave: (() -> Void)? = nil) {
++        self.viewModel = preferencesViewModel
++        self._isBasalLockEnabled = State(initialValue: preferencesViewModel.isBasalLockEnabled)
++        self._threshold = State(initialValue: preferencesViewModel.basalLockThreshold)
++        self.didSave = didSave
++    }
++
++    public var body: some View {
++        contentWithCancel
++            .navigationBarTitle("", displayMode: .inline)
++    }
++
++    private var contentWithCancel: some View {
++        content
++            .navigationBarBackButtonHidden(isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold)
++            .toolbar {
++                ToolbarItem(placement: .navigationBarLeading) {
++                    leadingNavigationBarItem
++                }
++            }
++    }
++
++    @ViewBuilder
++    private var leadingNavigationBarItem: some View {
++        if isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold {
++            cancelButton
++        } else {
++            EmptyView()
++        }
++    }
++
++    private var cancelButton: some View {
++        Button(action: { self.dismiss() }) {
++            Text(LocalizedString("Cancel", comment: "Cancel editing settings button title"))
++        }
++    }
++
++    private var stride: Double {
++        switch displayGlucosePreference.unit {
++        case .milligramsPerDeciliter:
++            return 1
++        case .millimolesPerLiter:
++            return 0.1
++        default:
++            return 1
++        }
++    }
++
++    private var picker: GlucoseValuePicker {
++        let bounds = Guardrail.basalLockThreshold.absoluteBounds
++        let selectableValues = bounds.selectableValues(unit: displayGlucosePreference.unit, stride: stride)
++        return GlucoseValuePicker(
++            value: self.$threshold.animation(),
++            unit: displayGlucosePreference.unit,
++            guardrail: .basalLockThreshold,
++            selectableValues: selectableValues
++        )
++    }
++
++    private var content: some View {
++        ConfigurationPage(
++            title: Text(LocalizedString("Basal Lock Threshold", comment: "Title for basal lock threshold setting")),
++            actionButtonTitle: Text(LocalizedString("Save", comment: "Save button title")),
++            actionButtonState: saveButtonState,
++            cards: {
++                Card {
++                    description
++                        .font(.callout)
++                        .foregroundColor(Color(.secondaryLabel))
++                        .fixedSize(horizontal: false, vertical: true)
++
++                    Toggle(isOn: $isBasalLockEnabled) {
++                        Text("Enable Basal Lock")
++                    }
++                    .animation(.default, value: isBasalLockEnabled)
++
++                    ExpandableSetting(
++                        isEditing: $isEditing,
++                        valueContent: {
++                            GuardrailConstrainedQuantityView(
++                                value: threshold,
++                                unit: displayGlucosePreference.unit,
++                                guardrail: .basalLockThreshold,
++                                isEditing: isEditing,
++                                // Workaround for strange animation behavior on appearance
++                                forceDisableAnimations: true
++                            )
++                        },
++                        expandedContent: {
++                            // Prevent the picker from expanding the card's width on small devices
++                            picker.frame(maxWidth: 200)
++                        }
++                    )
++                    .transition(.slide)
++                }
++            },
++            actionAreaContent: {
++                instructionalContentIfNecessary
++                if isBasalLockEnabled && warningThreshold != nil && userDidTap {
++                    PreferencesGuardrailWarning(preferencesSetting: .basalLock, title: basalLockTitle, threshold: warningThreshold!)
++                        .transition(.slide)
++                }
++            },
++            action: {
++                if self.warningThreshold == nil {
++                    self.startSaving()
++                } else {
++                    self.showingConfirmationAlert = true
++                }
++            }
++        )
++        .alert(isPresented: $showingConfirmationAlert, content: confirmationAlert)
++        .simultaneousGesture(TapGesture().onEnded {
++            withAnimation {
++                self.userDidTap = true
++            }
++        })
++    }
++
++    private var basalLockTitle: Text {
++        Text(LocalizedString("Basal Lock Threshold", comment: "Title for basal lock threshold setting"))
++    }
++
++    private var description: Text {
++        Text(LocalizedString("Basal Lock prevents the basal rate from being throttled if the blood glucose is above a certain level.", comment: "Description for basal lock threshold setting"))
++    }
++
++    private var instructionalContentIfNecessary: some View {
++        Group {
++            if !userDidTap {
++                instructionalContent
++            }
++        }
++    }
++
++    private var instructionalContent: some View {
++        HStack {
++            Text(LocalizedString("You can edit the setting by tapping into the line item.", comment: "Description of how to edit setting"))
++                .foregroundColor(.secondary)
++                .font(.subheadline)
++            Spacer()
++        }
++    }
++
++    private var saveButtonState: ConfigurationPageActionButtonState {
++        let selectableValues = picker.selectableValues
++        let adjustedBounds = (selectableValues.first!)...(selectableValues.last!)
++        guard adjustedBounds.contains(threshold.doubleValue(for: displayGlucosePreference.unit)) else {
++            return .disabled
++        }
++        return (isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold) ? .enabled : .disabled
++    }
++
++    private var warningThreshold: SafetyClassification.Threshold? {
++        switch Guardrail.basalLockThreshold.classification(for: threshold) {
++        case .withinRecommendedRange:
++            return nil
++        case .outsideRecommendedRange(let threshold):
++            return threshold
++        }
++    }
++
++    private func confirmationAlert() -> SwiftUI.Alert {
++        SwiftUI.Alert(
++            title: Text(LocalizedString("Save Basal Lock Threshold?", comment: "Alert title for confirming a basal lock threshold outside the recommended range")),
++            message: Text(LocalizedString("Your setting for basal lock is outside the recommended range.", comment: "Descriptive text for saving settings outside the recommended range for basal lock")),
++            primaryButton: .cancel(Text(LocalizedString("Go Back", comment: "Text for go back action on confirmation alert"))),
++            secondaryButton: .default(
++                Text(LocalizedString("Continue", comment: "Text for continue action on confirmation alert")),
++                action: startSaving
++            )
++        )
++    }
++
++    private func startSaving() {
++        authenticate(LocalizedString("Authentication is required to save this setting.", comment: "Authentication challenge description for basal lock threshold")) {
++            switch $0 {
++            case .success: self.continueSaving()
++            case .failure: break
++            }
++        }
++    }
++
++    private func continueSaving() {
++        viewModel.updateBasalLockEnabled(self.isBasalLockEnabled)
++        viewModel.updateBasalLockThreshold(self.threshold)
++        didSave?()
++        self.dismiss()
++    }
++}
+diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift
+new file mode 100644
+index 0000000..32133be
+--- /dev/null
++++ b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift	
+@@ -0,0 +1,90 @@
++//
++//  PreferencesGuardrailWarning.swift
++//  LoopKitUI
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import SwiftUI
++import LoopKit
++
++public struct PreferencesGuardrailWarning: View {
++    private enum CrossedThresholds {
++        case one(SafetyClassification.Threshold)
++        case oneOrMore([SafetyClassification.Threshold])
++    }
++
++    private var title: Text
++    private var crossedThresholds: CrossedThresholds
++    private var captionOverride: Text?
++    private var preferencesSetting: PreferencesSetting
++
++    public init(
++        preferencesSetting: PreferencesSetting,
++        title: Text,
++        threshold: SafetyClassification.Threshold,
++        caption: Text? = nil
++    ) {
++        self.preferencesSetting = preferencesSetting
++        self.title = title
++        self.crossedThresholds = .one(threshold)
++        self.captionOverride = caption
++    }
++
++    public init(
++        preferencesSetting: PreferencesSetting,
++        title: Text,
++        thresholds: [SafetyClassification.Threshold],
++        caption: Text? = nil
++    ) {
++        precondition(!thresholds.isEmpty)
++        self.preferencesSetting = preferencesSetting
++        self.title = title
++        self.crossedThresholds = .oneOrMore(thresholds)
++        self.captionOverride = caption
++    }
++
++    public var body: some View {
++        WarningView(title: title, caption: caption, severity: severity)
++    }
++
++    private var severity: WarningSeverity {
++        switch crossedThresholds {
++        case .one(let threshold):
++            return threshold.severity
++        case .oneOrMore(let thresholds):
++            return thresholds.lazy.map({ $0.severity }).max()!
++        }
++    }
++
++    private var caption: Text {
++        if let caption = captionOverride {
++            return caption
++        }
++
++        switch crossedThresholds {
++        case .one(let threshold):
++            return captionForThreshold(threshold)
++        case .oneOrMore(let thresholds):
++            if thresholds.count == 1, let threshold = thresholds.first {
++                return captionForThreshold(threshold)
++            } else {
++                return captionForThresholds()
++            }
++        }
++    }
++
++    private func captionForThreshold(_ threshold: SafetyClassification.Threshold) -> Text {
++        switch threshold {
++        case .minimum, .belowRecommended, .belowWarning:
++            return Text(preferencesSetting.guardrailCaptionForLowValue)
++        case .aboveRecommended, .aboveWarning, .maximum:
++            return Text(preferencesSetting.guardrailCaptionForHighValue)
++        }
++    }
++
++    private func captionForThresholds() -> Text {
++        return Text(preferencesSetting.guardrailCaptionForOutsideValues)
++    }
++}
+diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift
+new file mode 100644
+index 0000000..c423579
+--- /dev/null
++++ b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift	
+@@ -0,0 +1,140 @@
++//
++//  PreferencesView.swift
++//  LoopKitUI
++//
++//  Created by Jonas Björkert on 2024-02-25.
++//  Copyright © 2024 LoopKit Authors. All rights reserved.
++//
++
++import SwiftUI
++import LoopKit
++
++public struct PreferencesView: View {
++    @Environment(\.dismissAction) private var dismiss
++    @Environment(\.appName) private var appName
++    @EnvironmentObject var displayGlucosePreference: DisplayGlucosePreference
++
++    @ObservedObject var viewModel: PreferencesViewModel
++
++    public init(viewModel: PreferencesViewModel) {
++        self.viewModel = viewModel
++    }
++
++    private static func createFormatter(for unit: LoopUnit) -> NumberFormatter {
++        let quantityFormatter = QuantityFormatter(for: unit)
++        return quantityFormatter.numberFormatter
++    }
++
++    public var body: some View {
++        navigationViewWrappedContent
++    }
++
++    private var formatter: NumberFormatter {
++        let quantityFormatter = QuantityFormatter(for: displayGlucosePreference.unit)
++        return quantityFormatter.numberFormatter
++    }
++}
++
++extension PreferencesView {
++    private var navigationViewWrappedContent: some View {
++        NavigationView {
++            ZStack {
++                Color(.systemGroupedBackground)
++                    .edgesIgnoringSafeArea(.all)
++                content
++                    .toolbar {
++                        ToolbarItem(placement: .navigationBarTrailing) {
++                            dismissButton
++                        }
++                    }
++                    .navigationBarTitle(preferencesTitle, displayMode: .large)
++            }
++        }
++    }
++
++    private var dismissButton: some View {
++        Button(action: dismiss) {
++            Text("Done")
++        }
++    }
++
++    private var preferencesTitle: String {
++        return "Preferences"
++    }
++
++    private var content: some View {
++        CardList(title: nil, style: .sectioned(cardListSections)) //, trailer: cardListTrailer
++    }
++
++    private var cardListSections: [CardListSection] {
++        var cardListSections: [CardListSection] = []
++
++        cardListSections.append(preferencesCardListSection)
++
++        return cardListSections
++    }
++
++    private var preferencesCardListSection: CardListSection {
++        CardListSection {
++            preferencesCardStack
++                .spacing(20)
++        }
++    }
++
++    private var preferencesCardStack: CardStack {
++        var cards: [Card] = []
++
++        cards.append(basalLockSection)
++
++        return CardStack(cards: cards)
++    }
++
++    @ViewBuilder
++    func screen(for setting: PreferencesSetting, dismiss: @escaping () -> Void) -> some View {
++        switch setting {
++        case .basalLock:
++            BasalLockEditor(preferencesViewModel: viewModel, didSave: dismiss)
++        }
++    }
++
++    private func card<Content>(for preferencesSetting: PreferencesSetting, @ViewBuilder content: @escaping () -> Content) -> Card where Content: View {
++        Card {
++            SectionWithTapToEdit(
++                isEnabled: true,
++                title: preferencesSetting.title,
++                descriptiveText: preferencesSetting.descriptiveText(appName: appName),
++                destination: { dismiss in
++                    screen(for: preferencesSetting, dismiss: dismiss)
++                        .environment(\.dismissAction, dismiss)
++                },
++                content: content
++            )
++        }
++    }
++
++    private var basalLockSection: Card {
++        card(for: .basalLock) {
++            SectionDivider()
++            HStack {
++                Spacer()
++                if viewModel.isBasalLockEnabled {
++                    HStack(alignment: .firstTextBaseline) {
++                        Text(formatter.string(for: viewModel.basalLockThreshold.doubleValue(for: displayGlucosePreference.unit)) ?? "")
++                        Text(displayGlucosePreference.unit.shortLocalizedUnitString())
++                            .foregroundColor(Color(.secondaryLabel))
++                    }
++                } else {
++                    Text("Off")
++                        .foregroundColor(Color(.secondaryLabel))
++                }
++            }
++        }
++    }
++}
++
++fileprivate struct SectionDivider: View {
++    var body: some View {
++        Divider()
++            .padding(.trailing, -16)
++    }
++}
 diff --git a/LoopOnboarding/LoopOnboardingKitUI/View Controllers/OnboardingUICoordinator.swift b/LoopOnboarding/LoopOnboardingKitUI/View Controllers/OnboardingUICoordinator.swift
 index 0db16e8..80ac0c3 100644
 --- a/LoopOnboarding/LoopOnboardingKitUI/View Controllers/OnboardingUICoordinator.swift	
@@ -2081,7 +3498,6 @@ index 8577ef5..077cd96 100644
                  print("Should import: \(shouldImport)")
              }
          }
-Submodule NightscoutService contains modified content
 diff --git a/NightscoutService/NightscoutService.xcodeproj/project.pbxproj b/NightscoutService/NightscoutService.xcodeproj/project.pbxproj
 index 7effe60..114b674 100644
 --- a/NightscoutService/NightscoutService.xcodeproj/project.pbxproj
@@ -3412,9 +4828,8 @@ index 07447a6..7157cc0 100644
  
          lastUploadedProfile.value = previous
          stateDelegate?.pluginDidUpdateState(self)
-Submodule TidepoolService contains modified content
 diff --git a/TidepoolService/TidepoolServiceKit/Extensions/StoredSettings.swift b/TidepoolService/TidepoolServiceKit/Extensions/StoredSettings.swift
-index 1ba9b58..7fc216b 100644
+index 39c525d..d529159 100644
 --- a/TidepoolService/TidepoolServiceKit/Extensions/StoredSettings.swift
 +++ b/TidepoolService/TidepoolServiceKit/Extensions/StoredSettings.swift
 @@ -16,16 +16,18 @@ import TidepoolKit
@@ -3440,7 +4855,7 @@ index 1ba9b58..7fc216b 100644
   - notificationSettings             NotificationSettings?                   TControllerSettingsDatum.notifications
   - controllerDevice                 ControllerDevice?                       TControllerSettingsDatum.device
   - pumpDevice                       HKDevice?                               TPumpSettingsDatum[.firmwareVersion, .hardwareVersion, .manufacturers, .model, .serialNumber, .softwareVersion]
-@@ -144,7 +146,21 @@ extension StoredSettings: IdentifiableDatum {
+@@ -152,7 +154,21 @@ extension StoredSettings: IdentifiableDatum {
      private var datumCGMUnits: TCGMSettingsDatum.Units { .milligramsPerDeciliter }
  
      private var datumPumpActiveScheduleName: String? {
@@ -3463,7 +4878,7 @@ index 1ba9b58..7fc216b 100644
      }
      
      private var datumPumpBasal: TPumpSettingsDatum.Basal? {
-@@ -158,7 +174,9 @@ extension StoredSettings: IdentifiableDatum {
+@@ -166,7 +182,9 @@ extension StoredSettings: IdentifiableDatum {
          guard let basalRateSchedule = basalRateSchedule else {
              return nil
          }
@@ -3474,7 +4889,7 @@ index 1ba9b58..7fc216b 100644
      }
      
      private var datumPumpBloodGlucoseSafetyLimit: Double? {
-@@ -180,7 +198,9 @@ extension StoredSettings: IdentifiableDatum {
+@@ -188,7 +206,9 @@ extension StoredSettings: IdentifiableDatum {
          guard let glucoseTargetRangeSchedule = glucoseTargetRangeSchedule else {
              return nil
          }
@@ -3485,7 +4900,7 @@ index 1ba9b58..7fc216b 100644
      }
      
      private var datumPumpBolus: TPumpSettingsDatum.Bolus? {
-@@ -194,7 +214,9 @@ extension StoredSettings: IdentifiableDatum {
+@@ -202,7 +222,9 @@ extension StoredSettings: IdentifiableDatum {
          guard let carbRatioSchedule = carbRatioSchedule else {
              return nil
          }
@@ -3496,7 +4911,7 @@ index 1ba9b58..7fc216b 100644
      }
      
      private var datumPumpDisplay: TPumpSettingsDatum.Display? {
-@@ -250,7 +272,9 @@ extension StoredSettings: IdentifiableDatum {
+@@ -258,7 +280,9 @@ extension StoredSettings: IdentifiableDatum {
          guard let insulinSensitivitySchedule = insulinSensitivitySchedule else {
              return nil
          }
@@ -3510,1442 +4925,9 @@ index 1ba9b58..7fc216b 100644
 diff --git a/profiles.loopcustomization b/profiles.loopcustomization
 new file mode 100644
 index 0000000..e69de29
-Submodule Loop contains modified content
-diff --git a/Loop/Loop.xcodeproj/project.pbxproj b/Loop/Loop.xcodeproj/project.pbxproj
-index 9516e80c..2f913e2a 100644
---- a/Loop/Loop.xcodeproj/project.pbxproj
-+++ b/Loop/Loop.xcodeproj/project.pbxproj
-@@ -694,6 +694,7 @@
- 		CB1AF8155B1761A30ACA5591 /* Loop/Resources/Sounds/synth.caf in Resources */ = {isa = PBXBuildFile; fileRef = 83081FFB0497A4596F597830 /* Loop/Resources/Sounds/synth.caf */; };
- 		D6E28676C2C7751C77C7F2FB /* Loop/Resources/Sounds/spring.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9471E156FC10D6D0FF219C77 /* Loop/Resources/Sounds/spring.caf */; };
- 		DD3DBD292A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */; };
-+		DDC065142B65871E0033FD88 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC065132B65871E0033FD88 /* Preferences.swift */; };
- 		DDBD0002000000000000BD02 /* BuildDetails.plist in Resources */ = {isa = PBXBuildFile; fileRef = C1EE9E802A38D0FB0064784A /* BuildDetails.plist */; };
- 		A1B2C3D42E8F000100000002 /* GuardAndRunwaySelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */; };
- 		883675B93130EED04D819D0A /* SlowRetrospectiveCorrectionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */; };
-@@ -1580,6 +1581,7 @@
- 		C9SCENED0000000000000002 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
- 		CE102E23D8C1C1291EF66387 /* PluginPickerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PluginPickerView.swift; sourceTree = "<group>"; };
- 		DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegralRetrospectiveCorrectionSelectionView.swift; sourceTree = "<group>"; };
-+		DDC065132B65871E0033FD88 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
- 		A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardAndRunwaySelectionView.swift; sourceTree = "<group>"; };
- 		1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlowRetrospectiveCorrectionSelectionView.swift; sourceTree = "<group>"; };
- 		DDC389FB2A2BC6670066E2E8 /* SettingsView+algorithmExperimentsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+algorithmExperimentsSection.swift"; sourceTree = "<group>"; };
-@@ -1935,6 +1937,7 @@
- 				C1E3862428247B7100F561A4 /* StoredLoopNotRunningNotification.swift */,
- 				4328E0311CFC068900E199AA /* WatchContext+LoopKit.swift */,
- 				A987CD4824A58A0100439ADC /* ZipArchive.swift */,
-+				DDC065132B65871E0033FD88 /* Preferences.swift */,
- 				C4C16D18C8806FF48331134C /* InsulinDeliveryHistory.swift */,
- 				12CD655083D4816F87B13463 /* SetupChange.swift */,
- 				22F7AB4EB9F6CCDF1593CB2E /* OutcomesPackage.swift */,
-@@ -3843,6 +3846,7 @@
- 				A1E47000000000000000A001 /* AlertHistoryView.swift in Sources */,
- 				C9A47B0380AAB1FC572D3F00 /* GlucoseAlertSettingsView.swift in Sources */,
- 				E9C00EF524C623EF00628F35 /* LoopSettings+Loop.swift in Sources */,
-+				DDC065142B65871E0033FD88 /* Preferences.swift in Sources */,
- 				D6813D4DB2F24BA1A3695167 /* TherapySettingsTextFormatter.swift in Sources */,
- 				4389916B1E91B689000EEF90 /* ChartSettings+Loop.swift in Sources */,
- 				C178249A1E1999FA00D9D25C /* CaseCountable.swift in Sources */,
-diff --git a/Loop/Loop/Managers/LoopDataManager.swift b/Loop/Loop/Managers/LoopDataManager.swift
-index af3e0884..86c058ee 100644
---- a/Loop/Loop/Managers/LoopDataManager.swift
-+++ b/Loop/Loop/Managers/LoopDataManager.swift
-@@ -577,6 +577,10 @@ extension LoopDataManager: LoopCycleHost {
-     var controllerStatus: StoredDosingDecision.ControllerStatus {
-         UIDevice.current.controllerStatus
-     }
-+
-+    var basalLockThreshold: LoopQuantity? {
-+        Preferences.shared.isBasalLockEnabled ? Preferences.shared.basalLockThreshold : nil
-+    }
- }
- 
- extension LoopDataManager: PersistenceControllerDelegate {
-diff --git a/Loop/Loop/Models/Preferences.swift b/Loop/Loop/Models/Preferences.swift
-new file mode 100644
-index 00000000..b03befc5
---- /dev/null
-+++ b/Loop/Loop/Models/Preferences.swift
-@@ -0,0 +1,49 @@
-+//
-+//  Preferences.swift
-+//  Loop
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import Foundation
-+import LoopKit
-+
-+struct Preferences: PreferencesProvider {
-+
-+    static var shared = Preferences()
-+
-+    private init() {}
-+
-+    // Basal Lock Threshold
-+    var basalLockThreshold: LoopQuantity {
-+        get {
-+            let key = "basalLockThreshold"
-+            if let value = UserDefaults.standard.value(forKey: key) as? Double {
-+                return LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: value)
-+            } else {
-+                return LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 250)
-+            }
-+        }
-+        set {
-+            let key = "basalLockThreshold"
-+            let value = newValue.doubleValue(for: .milligramsPerDeciliter)
-+            UserDefaults.standard.set(value, forKey: key)
-+        }
-+    }
-+
-+    // Basal Lock Enabled
-+    var isBasalLockEnabled: Bool {
-+        get {
-+            let key = "isBasalLockEnabled"
-+            if UserDefaults.standard.object(forKey: key) == nil {
-+                return false
-+            }
-+            return UserDefaults.standard.bool(forKey: key)
-+        }
-+        set {
-+            let key = "isBasalLockEnabled"
-+            UserDefaults.standard.set(newValue, forKey: key)
-+        }
-+    }
-+}
-diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
-index 3664cdea..af9fc71f 100644
---- a/Loop/Loop/Views/SettingsView.swift
-+++ b/Loop/Loop/Views/SettingsView.swift
-@@ -62,6 +62,7 @@ struct SettingsView: View {
-     @State private var alert: Destination.Alert?
-     @State private var sheet: Destination.Sheet?
-     @State private var pluginSelection: (() -> Void)?
-+    @State private var showingPreferences = false
-     @State private var setupChange: SetupChange?
-     
-     var localizedAppNameAndVersion: String
-@@ -94,6 +95,9 @@ struct SettingsView: View {
-                     if FeatureFlags.allowExperimentalFeatures {
-                         favoriteFoodsSection
-                     }
-+                    if FeatureFlags.allowExperimentalFeatures {
-+                        preferencesSection
-+                    }
-                     if (viewModel.pumpManagerSettingsViewModel.isTestingDevice || viewModel.cgmManagerSettingsViewModel.isTestingDevice) && viewModel.showDeleteTestData {
-                         deleteDataSection
-                     }
-@@ -564,6 +568,21 @@ extension SettingsView {
-                         descriptiveText: "Simplify Carb Entry")
-         }
-     }
-+
-+    private var preferencesSection: some View {
-+        Section {
-+            LargeButton(action: { showingPreferences = true },
-+                        includeArrow: true,
-+                        imageView: Image(systemName: "gearshape.fill").font(.system(size: 30, weight: .bold)),
-+                        label: NSLocalizedString("Preferences", comment: "Title text for button to Preferences"),
-+                        descriptiveText: NSLocalizedString("Customize your Loop experience by adjusting additional settings", comment: "Descriptive text for Preferences"))
-+        }
-+        .sheet(isPresented: $showingPreferences) {
-+            PreferencesView(viewModel: PreferencesViewModel(preferencesProvider: Preferences.shared))
-+                .environmentObject(displayGlucosePreference)
-+                .environment(\.dismissAction, { showingPreferences = false })
-+        }
-+    }
-     
-     @ViewBuilder
-     private func pluginPickerView(for picker: Destination.PluginPicker) -> some View {
-diff --git a/Loop/LoopCore/Managers/LoopCycle.swift b/Loop/LoopCore/Managers/LoopCycle.swift
-index c804fa51..592bd533 100644
---- a/Loop/LoopCore/Managers/LoopCycle.swift
-+++ b/Loop/LoopCore/Managers/LoopCycle.swift
-@@ -135,6 +135,14 @@ public protocol LoopCycleHost: AnyObject {
- 
-     /// The device's battery, for the dosing decisions it stores.
-     var controllerStatus: StoredDosingDecision.ControllerStatus { get }
-+
-+    /// Basal Lock: while glucose is above this threshold, the temp basal does not drop below the
-+    /// scheduled rate. Nil when Basal Lock is off.
-+    var basalLockThreshold: LoopKit.LoopQuantity? { get }
-+}
-+
-+extension LoopCycleHost {
-+    public var basalLockThreshold: LoopKit.LoopQuantity? { nil }
- }
- 
- public final class LoopCycle {
-@@ -319,6 +327,18 @@ public final class LoopCycle {
-                 let scheduledBasalRate = input.basal.closestPrior(to: loopBaseTime)!.value
-                 let activeOverride = host.overrideHistory.activeOverride(at: loopBaseTime)
- 
-+                // Basal Lock: while glucose is above the threshold, don't let the temp basal
-+                // drop below the scheduled rate.
-+                var shouldApplyBasalLock = false
-+                if let basalLockThreshold = host.basalLockThreshold, let latestGlucose = input.glucoseHistory.last {
-+                    shouldApplyBasalLock = latestGlucose.quantity > basalLockThreshold
-+                        && basal.unitsPerHour < scheduledBasalRate
-+                }
-+                if shouldApplyBasalLock {
-+                    // unrounded on purpose: must equal the neutralBasalRate passed below
-+                    basal = type(of: basal).init(unitsPerHour: scheduledBasalRate, duration: Algorithm.tempBasalDuration)
-+                }
-+
-                 let basalAdjustment = basal.loopKit.adjustForCurrentDelivery(
-                     at: loopBaseTime,
-                     neutralBasalRate: scheduledBasalRate,
-@@ -329,6 +349,9 @@ public final class LoopCycle {
- 
-                 if let basalAdjustment {
-                     recommendationToEnact.basalAdjustment = basalAdjustment.algorithm
-+                    if shouldApplyBasalLock {
-+                        recommendationToEnact.direction = .neutral // no longer a reduction
-+                    }
-                 }
- 
-                 output.recommendationResult = .success(.init(automatic: recommendationToEnact))
-Submodule LoopKit contains modified content
-diff --git a/LoopKit/LoopKit.xcodeproj/project.pbxproj b/LoopKit/LoopKit.xcodeproj/project.pbxproj
-index a886ab3f..47edbe76 100644
---- a/LoopKit/LoopKit.xcodeproj/project.pbxproj
-+++ b/LoopKit/LoopKit.xcodeproj/project.pbxproj
-@@ -862,6 +862,13 @@
- 		C1FAEC1D264AD6B400A3250B /* DeviceStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAEC1C264AD6B400A3250B /* DeviceStatusBadge.swift */; };
- 		C1FAEC1F264AE12700A3250B /* UIImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B47ECF8725DC20810024A54D /* UIImage.swift */; };
- 		C1FAEC21264AEEA300A3250B /* UIImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAEC20264AEEA300A3250B /* UIImage.swift */; };
-+		DD13BC702C3C71A70062313B /* BasalLockEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */; };
-+		DD13BC722C3C74CD0062313B /* PreferencesGuardrailWarning.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */; };
-+		DD28B3712B80C074001044D4 /* PreferencesSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28B3702B80C074001044D4 /* PreferencesSetting.swift */; };
-+		DD545A5B2B80ECB900915F95 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A5A2B80ECB900915F95 /* PreferencesView.swift */; };
-+		DD545A5F2B80EFA900915F95 /* PreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */; };
-+		DD545A652B814CA800915F95 /* PreferencesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A642B814CA800915F95 /* PreferencesProvider.swift */; };
-+		DD545A692B8BCF8E00915F95 /* Guardrail+Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */; };
- 		E0E99C342C0E7AD300F9300C /* ConfirmationToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E99C332C0E7AD300F9300C /* ConfirmationToggle.swift */; };
- 		E0E99C392C0E80C200F9300C /* LoopCircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E99C382C0E80C200F9300C /* LoopCircleView.swift */; };
- 		E9077D2724ACD59F0066A88D /* InformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9077D2624ACD59F0066A88D /* InformationView.swift */; };
-@@ -1818,6 +1825,13 @@
- 		C1FAC06228C7B0A100754AE2 /* reservoir_iob_test.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = reservoir_iob_test.json; sourceTree = "<group>"; };
- 		C1FAEC1C264AD6B400A3250B /* DeviceStatusBadge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceStatusBadge.swift; sourceTree = "<group>"; };
- 		C1FAEC20264AEEA300A3250B /* UIImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImage.swift; sourceTree = "<group>"; };
-+		DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BasalLockEditor.swift; sourceTree = "<group>"; };
-+		DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesGuardrailWarning.swift; sourceTree = "<group>"; };
-+		DD28B3702B80C074001044D4 /* PreferencesSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesSetting.swift; sourceTree = "<group>"; };
-+		DD545A5A2B80ECB900915F95 /* PreferencesView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
-+		DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesViewModel.swift; sourceTree = "<group>"; };
-+		DD545A642B814CA800915F95 /* PreferencesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesProvider.swift; sourceTree = "<group>"; };
-+		DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Guardrail+Preferences.swift"; sourceTree = "<group>"; };
- 		E0E99C332C0E7AD300F9300C /* ConfirmationToggle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConfirmationToggle.swift; sourceTree = "<group>"; };
- 		E0E99C382C0E80C200F9300C /* LoopCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopCircleView.swift; sourceTree = "<group>"; };
- 		E9077D2624ACD59F0066A88D /* InformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationView.swift; sourceTree = "<group>"; };
-@@ -2120,6 +2134,7 @@
- 			isa = PBXGroup;
- 			children = (
- 				B4C004B2241085DB00B40429 /* ActionButton.swift */,
-+				DD545A592B80EC9500915F95 /* Preferences Editors */,
- 				89AF78C524482268002B4FCC /* ActionButtonStyle.swift */,
- 				C1E4B307242E995200E70CCB /* ActivityIndicator.swift */,
- 				89BE75CA2464BC2000B145D9 /* AlertContent.swift */,
-@@ -2295,6 +2310,7 @@
- 				C187338229B9486200519CDF /* TimeInterval.swift */,
- 				C187339629B9488300519CDF /* TimeZone.swift */,
- 				C187339729B9488300519CDF /* UUID.swift */,
-+				DD545A682B8BCF8E00915F95 /* Guardrail+Preferences.swift */,
- 				842E40282F22D8C6000CCCE0 /* Character+IsEmoji.swift */,
- 			);
- 			path = Extensions;
-@@ -2507,6 +2523,8 @@
- 				C1814B8B226371DF008D2D8E /* WeakSynchronizedDelegate.swift */,
- 				43CACE0D2247F89100F90AF5 /* WeakSynchronizedSet.swift */,
- 				B4A2ABEE2AAB5160007E3EC1 /* Pluggable.swift */,
-+				DD28B3702B80C074001044D4 /* PreferencesSetting.swift */,
-+				DD545A642B814CA800915F95 /* PreferencesProvider.swift */,
- 				840A2F102C0F9882003D5E90 /* LoopCompletionFreshness.swift */,
- 				08EC944C0D4386A9C074AB47 /* LoopUnit.swift */,
- 				26DD4BC775696C6B469C1E56 /* LoopQuantity.swift */,
-@@ -3008,6 +3026,7 @@
- 			isa = PBXGroup;
- 			children = (
- 				C10759A12E4E3F2900EFF99A /* Environment+FeatureFlags.swift */,
-+				DD545A5E2B80EFA900915F95 /* PreferencesViewModel.swift */,
- 				B455F3A325FF7FF0000ED456 /* CorrectionRangeOverridesEditorViewModel.swift */,
- 				B4B7C1BB2604E3FC007379F6 /* CorrectionRangeScheduleEditorViewModel.swift */,
- 				B4D4C20C25F95A8700DA809D /* DisplayGlucosePreference.swift */,
-@@ -3139,6 +3158,16 @@
- 			path = Resources;
- 			sourceTree = "<group>";
- 		};
-+		DD545A592B80EC9500915F95 /* Preferences Editors */ = {
-+			isa = PBXGroup;
-+			children = (
-+				DD545A5A2B80ECB900915F95 /* PreferencesView.swift */,
-+				DD13BC6F2C3C71A70062313B /* BasalLockEditor.swift */,
-+				DD13BC712C3C74CD0062313B /* PreferencesGuardrailWarning.swift */,
-+			);
-+			path = "Preferences Editors";
-+			sourceTree = "<group>";
-+		};
- 		E9077D2824ACD5AA0066A88D /* Information Screens */ = {
- 			isa = PBXGroup;
- 			children = (
-@@ -3835,6 +3864,7 @@
- 				842E404B2F22EAD8000CCCE0 /* EditPresetView.swift in Sources */,
- 				A9D3FF0B2A6C198C000C891D /* CGPoint.swift in Sources */,
- 				B429D66E24BF7255003E1B4A /* UIImage.swift in Sources */,
-+				DD13BC722C3C74CD0062313B /* PreferencesGuardrailWarning.swift in Sources */,
- 				B46B62A923FF05F8001E69BA /* LabeledNumberInput.swift in Sources */,
- 				842E40502F22ED57000CCCE0 /* ExistingPresetInsulinNeedsEdit.swift in Sources */,
- 				892155152245C57E009112BC /* SegmentedGaugeBarLayer.swift in Sources */,
-@@ -3874,6 +3904,7 @@
- 				A9D3FF042A6C1944000C891D /* PredictedGlucoseChart.swift in Sources */,
- 				C1DE4C2125A253BD007065F8 /* Color.swift in Sources */,
- 				898E6E702241EDB70019E459 /* PercentageTextFieldTableViewController.swift in Sources */,
-+				DD13BC702C3C71A70062313B /* BasalLockEditor.swift in Sources */,
- 				89CAB36D24C9EC98009EE3CE /* Keyboard.swift in Sources */,
- 				89186C0724BF7FC70003D0F3 /* Guardrail+UI.swift in Sources */,
- 				84EE97B32D7A59AE00D5E941 /* ManualBolusDoseChartLayer.swift in Sources */,
-@@ -3932,6 +3963,7 @@
- 				B46B62B323FF0E62001E69BA /* SelectableLabel.swift in Sources */,
- 				89FC6893245A2D680075CF59 /* ScheduleItemView.swift in Sources */,
- 				43BA716F201E49220058961E /* FoodEmojiDataSource.swift in Sources */,
-+				DD545A5F2B80EFA900915F95 /* PreferencesViewModel.swift in Sources */,
- 				E9077D2724ACD59F0066A88D /* InformationView.swift in Sources */,
- 				E94141D024C8F31C0096C326 /* DeliveryLimitsEditor.swift in Sources */,
- 				1452F4BA2A85266500F8B9E4 /* CarbQuantityRow.swift in Sources */,
-@@ -4001,6 +4033,7 @@
- 				43BA717D201EE7090058961E /* GlucoseRangeTableViewCell.swift in Sources */,
- 				B455F3A425FF7FF0000ED456 /* CorrectionRangeOverridesEditorViewModel.swift in Sources */,
- 				A9D3FF002A6C1944000C891D /* ChartConstants.swift in Sources */,
-+				DD545A5B2B80ECB900915F95 /* PreferencesView.swift in Sources */,
- 				89BE75CB2464BC2000B145D9 /* AlertContent.swift in Sources */,
- 				43BA7184201EE7090058961E /* TextFieldTableViewController.swift in Sources */,
- 				1452F4B22A8521CD00F8B9E4 /* TextFieldRow.swift in Sources */,
-@@ -4097,6 +4130,7 @@
- 				89AE222F228BC68000BDFD85 /* DoseProgressTimerEstimator.swift in Sources */,
- 				43D8FDF61C7290350073BE78 /* DailyQuantitySchedule.swift in Sources */,
- 				43D8FDF51C7290350073BE78 /* CarbRatioSchedule.swift in Sources */,
-+				DD545A652B814CA800915F95 /* PreferencesProvider.swift in Sources */,
- 				89AE222C228BC66E00BDFD85 /* Locked.swift in Sources */,
- 				432CF87120D76D5A0066B889 /* GlucoseDisplayable.swift in Sources */,
- 				A919889F2355016B00B75EEE /* DosingDecisionStore.swift in Sources */,
-@@ -4167,7 +4201,9 @@
- 				840A2DD32E399BD400D4E245 /* Modelv5ToModelv6.xcmappingmodel in Sources */,
- 				433BC7A720523DB7000B1200 /* NewGlucoseSample.swift in Sources */,
- 				4322B78E202FA2B30002837D /* InsulinMath.swift in Sources */,
-+				DD28B3712B80C074001044D4 /* PreferencesSetting.swift in Sources */,
- 				840A2D822E39649500D4E245 /* ModelMappingv4v5Tov6Policy.swift in Sources */,
-+				DD545A692B8BCF8E00915F95 /* Guardrail+Preferences.swift in Sources */,
- 				C17F39D023CE34B100FA1113 /* StoredDeviceLogEntry.swift in Sources */,
- 				43B17C89208EEC0B00AC27E9 /* HealthStoreUnitCache.swift in Sources */,
- 				A912BE29245B9CD500CBE199 /* SettingsObject+CoreDataClass.swift in Sources */,
-diff --git a/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift b/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift
-new file mode 100644
-index 00000000..c466ec5d
---- /dev/null
-+++ b/LoopKit/LoopKit/Extensions/Guardrail+Preferences.swift
-@@ -0,0 +1,17 @@
-+//
-+//  Guardrail+Preferences.swift
-+//  LoopKit
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import Foundation
-+
-+public extension Guardrail where Value == LoopQuantity {
-+    static let basalLockThreshold = Guardrail(
-+        absoluteBounds: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 200)...LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 300),
-+        recommendedBounds: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 220)...LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 300),
-+        startingSuggestion: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: 250)
-+    )
-+}
-diff --git a/LoopKit/LoopKit/PreferencesProvider.swift b/LoopKit/LoopKit/PreferencesProvider.swift
-new file mode 100644
-index 00000000..d0f2a392
---- /dev/null
-+++ b/LoopKit/LoopKit/PreferencesProvider.swift
-@@ -0,0 +1,14 @@
-+//
-+//  PreferencesProvider.swift
-+//  LoopKit
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import Foundation
-+
-+public protocol PreferencesProvider {
-+    var basalLockThreshold: LoopQuantity { get set }
-+    var isBasalLockEnabled: Bool { get set }
-+}
-diff --git a/LoopKit/LoopKit/PreferencesSetting.swift b/LoopKit/LoopKit/PreferencesSetting.swift
-new file mode 100644
-index 00000000..3cdd9129
---- /dev/null
-+++ b/LoopKit/LoopKit/PreferencesSetting.swift
-@@ -0,0 +1,60 @@
-+//
-+//  PreferencesSetting.swift
-+//  LoopKit
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import Foundation
-+
-+public enum PreferencesSetting {
-+    case basalLock
-+}
-+
-+extension PreferencesSetting: Equatable { }
-+
-+public extension PreferencesSetting {
-+    var title: String {
-+        switch self {
-+        case .basalLock:
-+            return LocalizedString("Basal Lock", comment: "Title text for basal lock setting")
-+        }
-+    }
-+
-+    var smallTitle: String {
-+        return title
-+    }
-+
-+    func descriptiveText(appName: String) -> String {
-+        switch self {
-+        case .basalLock:
-+            return String(format: LocalizedString("Basal Lock prevents the basal rate from being throttled if the blood glucose is above a certain level.", comment: "Descriptive text for basal lock (1: app name)"), appName)
-+        }
-+    }
-+}
-+
-+// MARK: Guardrails
-+public extension PreferencesSetting {
-+    var guardrailCaptionForLowValue: String {
-+        switch self {
-+        case .basalLock:
-+            return LocalizedString("The value you have entered is lower than what is typically recommended.", comment: "Descriptive text for guardrail low value warning for basal lock")
-+        }
-+    }
-+
-+    var guardrailCaptionForHighValue: String {
-+        switch self {
-+        case .basalLock:
-+            return LocalizedString("The value you have entered is higher than what is typically recommended.", comment: "Descriptive text for guardrail high value warning for basal lock")
-+        }
-+    }
-+
-+    var guardrailCaptionForOutsideValues: String {
-+        return LocalizedString("The value you have entered for Basal Lock is outside of the recommended range.", comment: "Descriptive text for guardrail outside value warning for basal lock")
-+    }
-+
-+    var guardrailSaveWarningCaption: String {
-+        return LocalizedString("Please note that this value is outside of the recommended range.", comment: "Descriptive text for saving settings outside the recommended range for basal lock")
-+    }
-+}
-diff --git a/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift b/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift
-new file mode 100644
-index 00000000..ae6b6f31
---- /dev/null
-+++ b/LoopKit/LoopKitUI/ViewModels/PreferencesViewModel.swift
-@@ -0,0 +1,33 @@
-+//
-+//  PreferencesViewModel.swift
-+//  LoopKitUI
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import Foundation
-+import LoopKit
-+
-+public class PreferencesViewModel: ObservableObject {
-+    @Published var basalLockThreshold: LoopQuantity
-+    @Published var isBasalLockEnabled: Bool
-+
-+    private var preferencesProvider: PreferencesProvider
-+
-+    public init(preferencesProvider: PreferencesProvider) {
-+        self.preferencesProvider = preferencesProvider
-+        self.basalLockThreshold = preferencesProvider.basalLockThreshold
-+        self.isBasalLockEnabled = preferencesProvider.isBasalLockEnabled
-+    }
-+
-+    func updateBasalLockThreshold(_ newValue: LoopQuantity) {
-+        preferencesProvider.basalLockThreshold = newValue
-+        self.basalLockThreshold = newValue
-+    }
-+
-+    func updateBasalLockEnabled(_ newValue: Bool) {
-+        preferencesProvider.isBasalLockEnabled = newValue
-+        self.isBasalLockEnabled = newValue
-+    }
-+}
-diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift
-new file mode 100644
-index 00000000..33cd1676
---- /dev/null
-+++ b/LoopKit/LoopKitUI/Views/Preferences Editors/BasalLockEditor.swift	
-@@ -0,0 +1,221 @@
-+//
-+//  BasalLockEditor.swift
-+//  LoopKitUI
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import SwiftUI
-+import LoopKit
-+
-+public struct BasalLockEditor: View {
-+    @EnvironmentObject private var displayGlucosePreference: DisplayGlucosePreference
-+
-+    @Environment(\.dismissAction) var dismiss
-+    @Environment(\.authenticate) var authenticate
-+    @Environment(\.appName) private var appName
-+
-+    let viewModel: PreferencesViewModel
-+    let didSave: (() -> Void)?
-+
-+    @State private var userDidTap: Bool = false
-+    @State private var isBasalLockEnabled: Bool
-+    @State private var threshold: LoopQuantity
-+    @State private var isEditing = false
-+    @State private var showingConfirmationAlert = false
-+
-+    private var initialValue: LoopQuantity {
-+        viewModel.basalLockThreshold
-+    }
-+
-+    public init(preferencesViewModel: PreferencesViewModel, didSave: (() -> Void)? = nil) {
-+        self.viewModel = preferencesViewModel
-+        self._isBasalLockEnabled = State(initialValue: preferencesViewModel.isBasalLockEnabled)
-+        self._threshold = State(initialValue: preferencesViewModel.basalLockThreshold)
-+        self.didSave = didSave
-+    }
-+
-+    public var body: some View {
-+        contentWithCancel
-+            .navigationBarTitle("", displayMode: .inline)
-+    }
-+
-+    private var contentWithCancel: some View {
-+        content
-+            .navigationBarBackButtonHidden(isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold)
-+            .toolbar {
-+                ToolbarItem(placement: .navigationBarLeading) {
-+                    leadingNavigationBarItem
-+                }
-+            }
-+    }
-+
-+    @ViewBuilder
-+    private var leadingNavigationBarItem: some View {
-+        if isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold {
-+            cancelButton
-+        } else {
-+            EmptyView()
-+        }
-+    }
-+
-+    private var cancelButton: some View {
-+        Button(action: { self.dismiss() }) {
-+            Text(LocalizedString("Cancel", comment: "Cancel editing settings button title"))
-+        }
-+    }
-+
-+    private var stride: Double {
-+        switch displayGlucosePreference.unit {
-+        case .milligramsPerDeciliter:
-+            return 1
-+        case .millimolesPerLiter:
-+            return 0.1
-+        default:
-+            return 1
-+        }
-+    }
-+
-+    private var picker: GlucoseValuePicker {
-+        let bounds = Guardrail.basalLockThreshold.absoluteBounds
-+        let selectableValues = bounds.selectableValues(unit: displayGlucosePreference.unit, stride: stride)
-+        return GlucoseValuePicker(
-+            value: self.$threshold.animation(),
-+            unit: displayGlucosePreference.unit,
-+            guardrail: .basalLockThreshold,
-+            selectableValues: selectableValues
-+        )
-+    }
-+
-+    private var content: some View {
-+        ConfigurationPage(
-+            title: Text(LocalizedString("Basal Lock Threshold", comment: "Title for basal lock threshold setting")),
-+            actionButtonTitle: Text(LocalizedString("Save", comment: "Save button title")),
-+            actionButtonState: saveButtonState,
-+            cards: {
-+                Card {
-+                    description
-+                        .font(.callout)
-+                        .foregroundColor(Color(.secondaryLabel))
-+                        .fixedSize(horizontal: false, vertical: true)
-+
-+                    Toggle(isOn: $isBasalLockEnabled) {
-+                        Text("Enable Basal Lock")
-+                    }
-+                    .animation(.default, value: isBasalLockEnabled)
-+
-+                    ExpandableSetting(
-+                        isEditing: $isEditing,
-+                        valueContent: {
-+                            GuardrailConstrainedQuantityView(
-+                                value: threshold,
-+                                unit: displayGlucosePreference.unit,
-+                                guardrail: .basalLockThreshold,
-+                                isEditing: isEditing,
-+                                // Workaround for strange animation behavior on appearance
-+                                forceDisableAnimations: true
-+                            )
-+                        },
-+                        expandedContent: {
-+                            // Prevent the picker from expanding the card's width on small devices
-+                            picker.frame(maxWidth: 200)
-+                        }
-+                    )
-+                    .transition(.slide)
-+                }
-+            },
-+            actionAreaContent: {
-+                instructionalContentIfNecessary
-+                if isBasalLockEnabled && warningThreshold != nil && userDidTap {
-+                    PreferencesGuardrailWarning(preferencesSetting: .basalLock, title: basalLockTitle, threshold: warningThreshold!)
-+                        .transition(.slide)
-+                }
-+            },
-+            action: {
-+                if self.warningThreshold == nil {
-+                    self.startSaving()
-+                } else {
-+                    self.showingConfirmationAlert = true
-+                }
-+            }
-+        )
-+        .alert(isPresented: $showingConfirmationAlert, content: confirmationAlert)
-+        .simultaneousGesture(TapGesture().onEnded {
-+            withAnimation {
-+                self.userDidTap = true
-+            }
-+        })
-+    }
-+
-+    private var basalLockTitle: Text {
-+        Text(LocalizedString("Basal Lock Threshold", comment: "Title for basal lock threshold setting"))
-+    }
-+
-+    private var description: Text {
-+        Text(LocalizedString("Basal Lock prevents the basal rate from being throttled if the blood glucose is above a certain level.", comment: "Description for basal lock threshold setting"))
-+    }
-+
-+    private var instructionalContentIfNecessary: some View {
-+        Group {
-+            if !userDidTap {
-+                instructionalContent
-+            }
-+        }
-+    }
-+
-+    private var instructionalContent: some View {
-+        HStack {
-+            Text(LocalizedString("You can edit the setting by tapping into the line item.", comment: "Description of how to edit setting"))
-+                .foregroundColor(.secondary)
-+                .font(.subheadline)
-+            Spacer()
-+        }
-+    }
-+
-+    private var saveButtonState: ConfigurationPageActionButtonState {
-+        let selectableValues = picker.selectableValues
-+        let adjustedBounds = (selectableValues.first!)...(selectableValues.last!)
-+        guard adjustedBounds.contains(threshold.doubleValue(for: displayGlucosePreference.unit)) else {
-+            return .disabled
-+        }
-+        return (isBasalLockEnabled != viewModel.isBasalLockEnabled || threshold != viewModel.basalLockThreshold) ? .enabled : .disabled
-+    }
-+
-+    private var warningThreshold: SafetyClassification.Threshold? {
-+        switch Guardrail.basalLockThreshold.classification(for: threshold) {
-+        case .withinRecommendedRange:
-+            return nil
-+        case .outsideRecommendedRange(let threshold):
-+            return threshold
-+        }
-+    }
-+
-+    private func confirmationAlert() -> SwiftUI.Alert {
-+        SwiftUI.Alert(
-+            title: Text(LocalizedString("Save Basal Lock Threshold?", comment: "Alert title for confirming a basal lock threshold outside the recommended range")),
-+            message: Text(LocalizedString("Your setting for basal lock is outside the recommended range.", comment: "Descriptive text for saving settings outside the recommended range for basal lock")),
-+            primaryButton: .cancel(Text(LocalizedString("Go Back", comment: "Text for go back action on confirmation alert"))),
-+            secondaryButton: .default(
-+                Text(LocalizedString("Continue", comment: "Text for continue action on confirmation alert")),
-+                action: startSaving
-+            )
-+        )
-+    }
-+
-+    private func startSaving() {
-+        authenticate(LocalizedString("Authentication is required to save this setting.", comment: "Authentication challenge description for basal lock threshold")) {
-+            switch $0 {
-+            case .success: self.continueSaving()
-+            case .failure: break
-+            }
-+        }
-+    }
-+
-+    private func continueSaving() {
-+        viewModel.updateBasalLockEnabled(self.isBasalLockEnabled)
-+        viewModel.updateBasalLockThreshold(self.threshold)
-+        didSave?()
-+        self.dismiss()
-+    }
-+}
-diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift
-new file mode 100644
-index 00000000..32133be0
---- /dev/null
-+++ b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesGuardrailWarning.swift	
-@@ -0,0 +1,90 @@
-+//
-+//  PreferencesGuardrailWarning.swift
-+//  LoopKitUI
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import SwiftUI
-+import LoopKit
-+
-+public struct PreferencesGuardrailWarning: View {
-+    private enum CrossedThresholds {
-+        case one(SafetyClassification.Threshold)
-+        case oneOrMore([SafetyClassification.Threshold])
-+    }
-+
-+    private var title: Text
-+    private var crossedThresholds: CrossedThresholds
-+    private var captionOverride: Text?
-+    private var preferencesSetting: PreferencesSetting
-+
-+    public init(
-+        preferencesSetting: PreferencesSetting,
-+        title: Text,
-+        threshold: SafetyClassification.Threshold,
-+        caption: Text? = nil
-+    ) {
-+        self.preferencesSetting = preferencesSetting
-+        self.title = title
-+        self.crossedThresholds = .one(threshold)
-+        self.captionOverride = caption
-+    }
-+
-+    public init(
-+        preferencesSetting: PreferencesSetting,
-+        title: Text,
-+        thresholds: [SafetyClassification.Threshold],
-+        caption: Text? = nil
-+    ) {
-+        precondition(!thresholds.isEmpty)
-+        self.preferencesSetting = preferencesSetting
-+        self.title = title
-+        self.crossedThresholds = .oneOrMore(thresholds)
-+        self.captionOverride = caption
-+    }
-+
-+    public var body: some View {
-+        WarningView(title: title, caption: caption, severity: severity)
-+    }
-+
-+    private var severity: WarningSeverity {
-+        switch crossedThresholds {
-+        case .one(let threshold):
-+            return threshold.severity
-+        case .oneOrMore(let thresholds):
-+            return thresholds.lazy.map({ $0.severity }).max()!
-+        }
-+    }
-+
-+    private var caption: Text {
-+        if let caption = captionOverride {
-+            return caption
-+        }
-+
-+        switch crossedThresholds {
-+        case .one(let threshold):
-+            return captionForThreshold(threshold)
-+        case .oneOrMore(let thresholds):
-+            if thresholds.count == 1, let threshold = thresholds.first {
-+                return captionForThreshold(threshold)
-+            } else {
-+                return captionForThresholds()
-+            }
-+        }
-+    }
-+
-+    private func captionForThreshold(_ threshold: SafetyClassification.Threshold) -> Text {
-+        switch threshold {
-+        case .minimum, .belowRecommended, .belowWarning:
-+            return Text(preferencesSetting.guardrailCaptionForLowValue)
-+        case .aboveRecommended, .aboveWarning, .maximum:
-+            return Text(preferencesSetting.guardrailCaptionForHighValue)
-+        }
-+    }
-+
-+    private func captionForThresholds() -> Text {
-+        return Text(preferencesSetting.guardrailCaptionForOutsideValues)
-+    }
-+}
-diff --git a/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift
-new file mode 100644
-index 00000000..c423579c
---- /dev/null
-+++ b/LoopKit/LoopKitUI/Views/Preferences Editors/PreferencesView.swift	
-@@ -0,0 +1,140 @@
-+//
-+//  PreferencesView.swift
-+//  LoopKitUI
-+//
-+//  Created by Jonas Björkert on 2024-02-25.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+
-+import SwiftUI
-+import LoopKit
-+
-+public struct PreferencesView: View {
-+    @Environment(\.dismissAction) private var dismiss
-+    @Environment(\.appName) private var appName
-+    @EnvironmentObject var displayGlucosePreference: DisplayGlucosePreference
-+
-+    @ObservedObject var viewModel: PreferencesViewModel
-+
-+    public init(viewModel: PreferencesViewModel) {
-+        self.viewModel = viewModel
-+    }
-+
-+    private static func createFormatter(for unit: LoopUnit) -> NumberFormatter {
-+        let quantityFormatter = QuantityFormatter(for: unit)
-+        return quantityFormatter.numberFormatter
-+    }
-+
-+    public var body: some View {
-+        navigationViewWrappedContent
-+    }
-+
-+    private var formatter: NumberFormatter {
-+        let quantityFormatter = QuantityFormatter(for: displayGlucosePreference.unit)
-+        return quantityFormatter.numberFormatter
-+    }
-+}
-+
-+extension PreferencesView {
-+    private var navigationViewWrappedContent: some View {
-+        NavigationView {
-+            ZStack {
-+                Color(.systemGroupedBackground)
-+                    .edgesIgnoringSafeArea(.all)
-+                content
-+                    .toolbar {
-+                        ToolbarItem(placement: .navigationBarTrailing) {
-+                            dismissButton
-+                        }
-+                    }
-+                    .navigationBarTitle(preferencesTitle, displayMode: .large)
-+            }
-+        }
-+    }
-+
-+    private var dismissButton: some View {
-+        Button(action: dismiss) {
-+            Text("Done")
-+        }
-+    }
-+
-+    private var preferencesTitle: String {
-+        return "Preferences"
-+    }
-+
-+    private var content: some View {
-+        CardList(title: nil, style: .sectioned(cardListSections)) //, trailer: cardListTrailer
-+    }
-+
-+    private var cardListSections: [CardListSection] {
-+        var cardListSections: [CardListSection] = []
-+
-+        cardListSections.append(preferencesCardListSection)
-+
-+        return cardListSections
-+    }
-+
-+    private var preferencesCardListSection: CardListSection {
-+        CardListSection {
-+            preferencesCardStack
-+                .spacing(20)
-+        }
-+    }
-+
-+    private var preferencesCardStack: CardStack {
-+        var cards: [Card] = []
-+
-+        cards.append(basalLockSection)
-+
-+        return CardStack(cards: cards)
-+    }
-+
-+    @ViewBuilder
-+    func screen(for setting: PreferencesSetting, dismiss: @escaping () -> Void) -> some View {
-+        switch setting {
-+        case .basalLock:
-+            BasalLockEditor(preferencesViewModel: viewModel, didSave: dismiss)
-+        }
-+    }
-+
-+    private func card<Content>(for preferencesSetting: PreferencesSetting, @ViewBuilder content: @escaping () -> Content) -> Card where Content: View {
-+        Card {
-+            SectionWithTapToEdit(
-+                isEnabled: true,
-+                title: preferencesSetting.title,
-+                descriptiveText: preferencesSetting.descriptiveText(appName: appName),
-+                destination: { dismiss in
-+                    screen(for: preferencesSetting, dismiss: dismiss)
-+                        .environment(\.dismissAction, dismiss)
-+                },
-+                content: content
-+            )
-+        }
-+    }
-+
-+    private var basalLockSection: Card {
-+        card(for: .basalLock) {
-+            SectionDivider()
-+            HStack {
-+                Spacer()
-+                if viewModel.isBasalLockEnabled {
-+                    HStack(alignment: .firstTextBaseline) {
-+                        Text(formatter.string(for: viewModel.basalLockThreshold.doubleValue(for: displayGlucosePreference.unit)) ?? "")
-+                        Text(displayGlucosePreference.unit.shortLocalizedUnitString())
-+                            .foregroundColor(Color(.secondaryLabel))
-+                    }
-+                } else {
-+                    Text("Off")
-+                        .foregroundColor(Color(.secondaryLabel))
-+                }
-+            }
-+        }
-+    }
-+}
-+
-+fileprivate struct SectionDivider: View {
-+    var body: some View {
-+        Divider()
-+            .padding(.trailing, -16)
-+    }
-+}
 diff --git a/basal_lock.loopcustomization b/basal_lock.loopcustomization
 new file mode 100644
 index 0000000..e69de29
-Submodule Loop contains modified content
-diff --git a/Loop/Loop.xcodeproj/project.pbxproj b/Loop/Loop.xcodeproj/project.pbxproj
-index 9516e80c..01e4263c 100644
---- a/Loop/Loop.xcodeproj/project.pbxproj
-+++ b/Loop/Loop.xcodeproj/project.pbxproj
-@@ -685,6 +685,7 @@
- 		C1F8B243223E73FD00DD66CF /* BolusProgressTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F8B1D122375E4200DD66CF /* BolusProgressTableViewCell.swift */; };
- 		C1FAD5192E7E0C3400F7FAD9 /* ChartPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FAD5182E7E0C3100F7FAD9 /* ChartPageView.swift */; };
- 		C1FB428C217806A400FAB378 /* StateColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FB428B217806A300FAB378 /* StateColorPalette.swift */; };
-+		120490CB2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */; };
- 		C1FB428F217921D600FAB378 /* PumpManagerUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FB428E217921D600FAB378 /* PumpManagerUI.swift */; };
- 		C9A47B0180AAB1FC572D3EFE /* CriticalAlertAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A47B0175B13A9543390BC5 /* CriticalAlertAudioPlayer.swift */; };
- 		C9A47B0280AAB1FC572D3EFF /* GlucoseAlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A47B0275B13A9543390BC6 /* GlucoseAlertManager.swift */; };
-@@ -1531,6 +1532,7 @@
- 		C1F8B1DB223862D500DD66CF /* BolusProgressTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = BolusProgressTableViewCell.xib; sourceTree = "<group>"; };
- 		C1FAD5182E7E0C3100F7FAD9 /* ChartPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPageView.swift; sourceTree = "<group>"; };
- 		C1FB428B217806A300FAB378 /* StateColorPalette.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StateColorPalette.swift; sourceTree = "<group>"; };
-+		120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NegativeInsulinDamperSelectionView.swift; sourceTree = "<group>"; };
- 		C1FB428E217921D600FAB378 /* PumpManagerUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpManagerUI.swift; sourceTree = "<group>"; };
- 		C9A47B0175B13A9543390BC5 /* CriticalAlertAudioPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CriticalAlertAudioPlayer.swift; sourceTree = "<group>"; };
- 		C9A47B0275B13A9543390BC6 /* GlucoseAlertManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GlucoseAlertManager.swift; sourceTree = "<group>"; };
-@@ -2280,6 +2282,7 @@
- 				C1AF062229426300002C1B19 /* ManualGlucoseEntryRow.swift */,
- 				DDC389FD2A2C4C830066E2E8 /* GlucoseBasedApplicationFactorSelectionView.swift */,
- 				DD3DBD282A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift */,
-+				120490CA2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift */,
- 				A1B2C3D42E8F000100000001 /* GuardAndRunwaySelectionView.swift */,
- 				1622757183D5C361AFB3FB5C /* SlowRetrospectiveCorrectionSelectionView.swift */,
- 				84DEB10C2C18FABA00170734 /* IOSFocusModesView.swift */,
-@@ -3849,6 +3852,7 @@
- 				C1F2CAAC2B7A980600D7F581 /* BasalRelativeDose.swift in Sources */,
- 				B4F3D25124AF890C0095CE44 /* BluetoothStateManager.swift in Sources */,
- 				1DDE273D24AEA4B000796622 /* SettingsViewModel.swift in Sources */,
-+				120490CB2CBFB25A006BDF0A /* NegativeInsulinDamperSelectionView.swift in Sources */,
- 				FEEDB0000000000000000001 /* StatisticsViewModel.swift in Sources */,
- 				414E7082E6A6B9DA8CD11EF3 /* CurrentSetupViewModel.swift in Sources */,
- 				DD3DBD292A33AFE9000F8B5B /* IntegralRetrospectiveCorrectionSelectionView.swift in Sources */,
-diff --git a/Loop/Loop/Models/PredictionInputEffect.swift b/Loop/Loop/Models/PredictionInputEffect.swift
-index bb703e56..1f070bc1 100644
---- a/Loop/Loop/Models/PredictionInputEffect.swift
-+++ b/Loop/Loop/Models/PredictionInputEffect.swift
-@@ -20,8 +20,9 @@ struct PredictionInputEffect: OptionSet {
-     static let suspend          = PredictionInputEffect(rawValue: 1 << 4)
-     static let guardAndRunway   = PredictionInputEffect(rawValue: 1 << 5)
-     static let slowRetrospectiveCorrection = PredictionInputEffect(rawValue: 1 << 6)
-+    static let damper           = PredictionInputEffect(rawValue: 1 << 7)
- 
--    static let all: PredictionInputEffect = [.carbs, .insulin, .momentum, .retrospection, .guardAndRunway, .slowRetrospectiveCorrection]
-+    static let all: PredictionInputEffect = [.carbs, .insulin, .damper, .momentum, .retrospection, .guardAndRunway, .slowRetrospectiveCorrection]
- 
-     var localizedTitle: String? {
-         switch self {
-@@ -29,6 +30,8 @@ struct PredictionInputEffect: OptionSet {
-             return NSLocalizedString("Carbohydrates", comment: "Title of the prediction input effect for carbohydrates")
-         case [.insulin]:
-             return NSLocalizedString("Insulin", comment: "Title of the prediction input effect for insulin")
-+        case [.damper]:
-+            return NSLocalizedString("Negative Insulin Damper", comment: "Title of the prediction input effect for negative insulin damper")
-         case [.momentum]:
-             return NSLocalizedString("Glucose Momentum", comment: "Title of the prediction input effect for glucose momentum")
-         case [.retrospection]:
-@@ -50,6 +53,8 @@ struct PredictionInputEffect: OptionSet {
-             return String(format: NSLocalizedString("Carbs Absorbed (g) ÷ Carb Ratio (g/U) × Insulin Sensitivity (%1$@/U)", comment: "Description of the prediction input effect for carbohydrates. (1: The glucose unit string)"), unit.localizedShortUnitString)
-         case [.insulin]:
-             return String(format: NSLocalizedString("Insulin Absorbed (U) × Insulin Sensitivity (%1$@/U)", comment: "Description of the prediction input effect for insulin"), unit.localizedShortUnitString)
-+        case [.damper]:
-+            return NSLocalizedString("Reduces increases in glucose. The damper is stronger when there is more negative insulin", comment: "Description of the prediction input effect for negative insulin damper")
-         case [.momentum]:
-             return NSLocalizedString("15 min glucose regression coefficient (b₁), continued with decay over 30 min", comment: "Description of the prediction input effect for glucose momentum")
-         case [.retrospection]:
-diff --git a/Loop/Loop/View Controllers/PredictionTableViewController.swift b/Loop/Loop/View Controllers/PredictionTableViewController.swift
-index 77a0cae1..e79766ee 100644
---- a/Loop/Loop/View Controllers/PredictionTableViewController.swift	
-+++ b/Loop/Loop/View Controllers/PredictionTableViewController.swift	
-@@ -81,6 +81,8 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
- 
-     private var slowRetrospectiveCorrection: SlowRetrospectiveCorrectionOutput?
- 
-+    private var negativeInsulinDamper: Double?
-+
-     private var refreshContext = RefreshContext.all
- 
-     private var chartStartDate: Date {
-@@ -132,6 +134,7 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
-         totalRetrospectiveCorrection = algoOutput?.effects.totalRetrospectiveCorrectionEffect.map { LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: $0) }
-         self.guardAndRunway = algoOutput?.guardAndRunway
-         self.slowRetrospectiveCorrection = algoOutput?.slowRetrospectiveCorrection
-+        self.negativeInsulinDamper = algoInput?.negativeInsulinDamper
- 
-         let predictedGlucose = algoOutput?.predictedGlucose ?? []
-         self.glucoseChart.setPredictedGlucoseValues(predictedGlucose.map(\.loopKit))
-@@ -144,7 +147,7 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
- 
-         do {
-             let sensitivityMultiplier = self.selectedInputs.contains(.slowRetrospectiveCorrection) ? self.slowRetrospectiveCorrection?.multiplier ?? 1 : 1
--            let glucose = try algoInput?.predictGlucose(effectsOptions: self.selectedInputs.algorithmEffectOptions, sensitivityMultiplier: sensitivityMultiplier) ?? []
-+            let glucose = try self.alternatePrediction(for: algoInput, sensitivityMultiplier: sensitivityMultiplier)
-             self.glucoseChart.setAlternatePredictedGlucoseValues(glucose.map(\.loopKit))
-         } catch {
-             self.refreshContext.update(with: .status)
-@@ -213,12 +216,38 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
- 
-     // Removed .suspend from this list; LoopAlgorithm needs updates to support this. Also review
-     // for better ways to support desired use cases. https://github.com/LoopKit/Loop/pull/2026
--    private lazy var availableInputs: [PredictionInputEffect] = [.carbs, .insulin, .momentum, .retrospection]
-+    private lazy var availableInputs: [PredictionInputEffect] = [.carbs, .insulin]
-+        + (UserDefaults.standard.negativeInsulinDamperEnabled ? [.damper] : [])
-+        + [.momentum, .retrospection]
-         + (UserDefaults.standard.guardAndRunwayEnabled ? [.guardAndRunway] : [])
-         + (UserDefaults.standard.slowRetrospectiveCorrectionEnabled ? [.slowRetrospectiveCorrection] : [])
- 
-     private var selectedInputs = PredictionInputEffect.all
- 
-+    /// The prediction for the selected effects, including the Negative Insulin Damper experiment's
-+    /// isolated-effect display when only that row is selected.
-+    private func alternatePrediction(for algoInput: StoredDataAlgorithmInput?, sensitivityMultiplier: Double) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
-+        guard let algoInput else { return [] }
-+        if selectedInputs == [.damper], let damper = algoInput.negativeInsulinDamper {
-+            // Show the damper's isolated downward effect relative to the full (undamped) prediction.
-+            let baseline = try algoInput.predictGlucose(effectsOptions: PredictionInputEffect.all.algorithmEffectOptions, sensitivityMultiplier: slowRetrospectiveCorrection?.multiplier ?? 1, applyNegativeInsulinDamper: false)
-+            var damped = [LoopAlgorithm.PredictedGlucoseValue]()
-+            var value = 0.0
-+            for (offset, element) in baseline.enumerated() {
-+                if offset == 0 {
-+                    value = element.mgdl
-+                    damped.append(element)
-+                    continue
-+                }
-+                let delta = element.mgdl - baseline[offset - 1].mgdl
-+                if delta > 0 { value -= damper * delta }
-+                damped.append(LoopAlgorithm.PredictedGlucoseValue(startDate: element.startDate, mgdl: value))
-+            }
-+            return damped
-+        }
-+        return try algoInput.predictGlucose(effectsOptions: selectedInputs.algorithmEffectOptions, sensitivityMultiplier: sensitivityMultiplier, applyNegativeInsulinDamper: selectedInputs.contains(.damper))
-+    }
-+
-     override func numberOfSections(in tableView: UITableView) -> Int {
-         return Section.allCases.count
-     }
-@@ -284,6 +313,19 @@ class PredictionTableViewController: LoopChartsTableViewController, Identifiable
- 
-         var subtitleText = input.localizedDescription(forGlucoseUnit: glucoseChart.glucoseUnit) ?? ""
- 
-+        if input == .damper, let negativeInsulinDamper = negativeInsulinDamper {
-+            let formatter = NumberFormatter()
-+            formatter.minimumIntegerDigits = 1
-+            formatter.maximumFractionDigits = 1
-+            formatter.maximumSignificantDigits = 2
-+
-+            let damper = String(
-+                format: NSLocalizedString("Damper Strength: %1$@%%", comment: "Format string describing damper strength. (1: damper strength percentage)"),
-+                formatter.string(from: NSNumber(value: 100 * negativeInsulinDamper)) ?? "?"
-+            )
-+            subtitleText = String(format: "%@\n%@", subtitleText, damper)
-+        }
-+
-         if input == .retrospection,
-             let lastDiscrepancy = retrospectiveGlucoseDiscrepancies?.last,
-             let currentGlucose = loopDataManager.latestGlucose
-diff --git a/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift b/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift
-new file mode 100644
-index 00000000..f1b35973
---- /dev/null
-+++ b/Loop/Loop/Views/NegativeInsulinDamperSelectionView.swift
-@@ -0,0 +1,42 @@
-+//
-+//  NegativeInsulinDamperSelectionView.swift
-+//  Loop
-+//
-+//  Created by Moti Nisenson-Ken on 16/10/2024.
-+//  Copyright © 2024 LoopKit Authors. All rights reserved.
-+//
-+import Foundation
-+import SwiftUI
-+import LoopKit
-+import LoopKitUI
-+
-+struct NegativeInsulinDamperSelectionView: View {
-+   @Binding var isNegativeInsulinDamperEnabled: Bool
-+
-+   public var body: some View {
-+       ScrollView {
-+           VStack(spacing: 10) {
-+               Text(NSLocalizedString("Negative Insulin Damper", comment: "Title for negative insulin damper experiment description"))
-+                   .font(.headline)
-+                   .padding(.bottom, 20)
-+
-+               Divider()
-+
-+               Text(NSLocalizedString("Negative Insulin Damper (NID) is used to mitigate the effects of temporarily increased insulin sensitivity. Such increases can result in spending significant times beneath target and eventually going low. Loop may erroneously predict glucose going too high, resulting in excess insulin being delivered. To counteract this, NID acts as a dynamic damper on increases to  predicted glucose. The strength of this damper is controlled by the total predicted rise in glucose due to negative insulin. The greater the amount of negative insulin, the stronger the damper and the bigger the reductions. The calculation is done with a 15 minute lag.", comment: "Description of Negative Insulin Damper toggle."))
-+                   .foregroundColor(.secondary)
-+               Divider()
-+
-+               Toggle(NSLocalizedString("Enable Negative Insulin Damper", comment: "Title for Negative Insulin Damper toggle"), isOn: $isNegativeInsulinDamperEnabled)
-+                   .padding(.top, 20)
-+           }
-+           .padding()
-+       }
-+       .navigationBarTitleDisplayMode(.inline)
-+   }
-+
-+   struct NegativeInsulinDamperSelectionView_Previews: PreviewProvider {
-+       static var previews: some View {
-+           NegativeInsulinDamperSelectionView(isNegativeInsulinDamperEnabled: .constant(true))
-+       }
-+   }
-+}
-diff --git a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
-index e1674474..923c4525 100644
---- a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
-+++ b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
-@@ -10,6 +10,7 @@ import Foundation
- import SwiftUI
- import LoopKit
- import LoopKitUI
-+import LoopCore
- 
- extension SettingsView {
-     internal var algorithmExperimentsSection: some View {
-@@ -41,6 +42,7 @@ public struct ExperimentRow: View {
- public struct ExperimentsSettingsView: View {
-     @AppStorage(UserDefaults.Key.GlucoseBasedApplicationFactorEnabled.rawValue) private var isGlucoseBasedApplicationFactorEnabled = false
-     @AppStorage(UserDefaults.Key.IntegralRetrospectiveCorrectionEnabled.rawValue) private var isIntegralRetrospectiveCorrectionEnabled = false
-+    @AppStorage(UserDefaults.negativeInsulinDamperEnabledKey) private var isNegativeInsulinDamperEnabled = false
-     @AppStorage(UserDefaults.Key.GuardAndRunwayEnabled.rawValue) private var isGuardAndRunwayEnabled = false
-     @AppStorage(UserDefaults.Key.SlowRetrospectiveCorrectionEnabled.rawValue) private var isSlowRetrospectiveCorrectionEnabled = false
-     var automaticDosingStrategy: AutomaticDosingStrategy
-@@ -82,6 +84,11 @@ public struct ExperimentsSettingsView: View {
-                         name: NSLocalizedString("Integral Retrospective Correction", comment: "Title of integral retrospective correction experiment"),
-                         enabled: isIntegralRetrospectiveCorrectionEnabled)
-                 }
-+                NavigationLink(destination: NegativeInsulinDamperSelectionView(isNegativeInsulinDamperEnabled: $isNegativeInsulinDamperEnabled)) {
-+                    ExperimentRow(
-+                        name: NSLocalizedString("Negative Insulin Damper", comment: "Title of negative insulin damper experiment"),
-+                        enabled: isNegativeInsulinDamperEnabled)
-+                }
-                 Text(NSLocalizedString("About 2 weeks with the same setup is a good amount of time to see a change in outcomes such as time in range and lows. Over just a few days, ordinary day-to-day variation can hide or exaggerate the effect.", comment: "Suggested length of time to try an algorithm experiment setup."))
-                     .font(.footnote)
-                     .foregroundColor(.secondary)
-diff --git a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
-index 908cd555..d436c5d1 100644
---- a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
-+++ b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
-@@ -139,7 +139,7 @@ public extension StoredDataAlgorithmInput {
-     }
- 
-     /// `sensitivityMultiplier` is slow retrospective correction's, from the algorithm's last run.
--    func predictGlucose(effectsOptions: AlgorithmEffectsOptions = .all, sensitivityMultiplier: Double = 1) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
-+    func predictGlucose(effectsOptions: AlgorithmEffectsOptions = .all, sensitivityMultiplier: Double = 1, applyNegativeInsulinDamper: Bool = true) throws -> [LoopAlgorithm.PredictedGlucoseValue] {
-         try validateCarbScheduleCoverage()
-         let prediction = Algorithm.generatePrediction(
-             start: predictionStart,
-@@ -155,7 +155,8 @@ public extension StoredDataAlgorithmInput {
-             useIntegralRetrospectiveCorrection: self.useIntegralRetrospectiveCorrection,
-             useMidAbsorptionISF: true,
-             carbAbsorptionModel: self.carbAbsorptionModel.model,
--            experiments: experiments
-+            experiments: experiments,
-+            negativeInsulinDamper: applyNegativeInsulinDamper ? negativeInsulinDamper : nil
-         )
-         return prediction.glucose
-     }
-@@ -430,7 +431,7 @@ public extension StoredDataAlgorithmInput {
-         }
- 
- 
--        return StoredDataAlgorithmInput(
-+        var input = StoredDataAlgorithmInput(
-             glucoseHistory: glucose,
-             doses: dosesWithModel,
-             carbEntries: carbEntries,
-@@ -451,6 +452,12 @@ public extension StoredDataAlgorithmInput {
-             experiments: experiments,
-             volatilityBaseline: volatilityBaseline,
-             slowRetrospectiveCorrectionLevel: slowRetrospectiveCorrectionLevel)
-+
-+        if UserDefaults.standard.negativeInsulinDamperEnabled {
-+            input.negativeInsulinDamper = input.computeNegativeInsulinDamper()
-+        }
-+
-+        return input
-     }
- }
- 
-diff --git a/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift b/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
-index 1ee23f2b..2ee57cc0 100644
---- a/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
-+++ b/Loop/LoopCore/Models/StoredDataAlgorithmInput.swift
-@@ -62,4 +62,102 @@ public struct StoredDataAlgorithmInput: AlgorithmInput {
-     public var volatilityBaseline: Double? = nil
- 
-     public var slowRetrospectiveCorrectionLevel: Double? = nil
-+
-+    public var negativeInsulinDamper: Double? = nil
-+}
-+
-+// MARK: - Negative Insulin Damper (algorithm experiment)
-+
-+extension UserDefaults {
-+    public static let negativeInsulinDamperEnabledKey = "com.loopkit.algorithmExperiments.negativeInsulinDamperEnabled"
-+
-+    public var negativeInsulinDamperEnabled: Bool {
-+        get {
-+            bool(forKey: Self.negativeInsulinDamperEnabledKey)
-+        }
-+        set {
-+            set(newValue, forKey: Self.negativeInsulinDamperEnabledKey)
-+        }
-+    }
-+}
-+
-+extension StoredDataAlgorithmInput {
-+    static func calculateNegativeInsulinDamperAlpha(_ anchorAlpha: Double, _ anchorPoint: Double, _ marginalSlope: Double, _ posDeltaSum: Double) -> Double {
-+        let linearScaleSlope = (1.0 - anchorAlpha)/anchorPoint // how alpha scales down in the linear scale region
-+
-+        // the slope in the linear scale region of alpha * posDeltaSum is 1 - 2*linearScaleSlope*posDeltaSum.
-+        // the transitionPoint is where we transition from linear scale region to marginalSlope. The slope is continuous at this point
-+        let transitionPoint = (1 - marginalSlope) / (2 * linearScaleSlope)
-+
-+        if posDeltaSum < transitionPoint { // linear scaling region
-+            return 1 - linearScaleSlope * posDeltaSum
-+        } else { // marginal slope region
-+            let transitionValue = (1 - linearScaleSlope * transitionPoint) * transitionPoint
-+            return (transitionValue + marginalSlope * (posDeltaSum - transitionPoint)) / posDeltaSum
-+        }
-+    }
-+
-+    /// The Negative Insulin Damper coefficient in [0,1] for this input, or nil.
-+    /// The predicted future rise attributable to negative insulin (delivery below scheduled basal,
-+    /// up to 15 minutes ago) sets the damper strength.
-+    func computeNegativeInsulinDamper() -> Double? {
-+        guard let latestGlucose = glucoseHistory.last else { return nil }
-+        let anchorDate = latestGlucose.startDate
-+        let lastDoseStartDate = anchorDate.addingTimeInterval(.minutes(-15))
-+
-+        // Predicted insulin glucose-effect of everything delivered up to 15 minutes ago
-+        // (doses starting later are dropped, basal-type doses trimmed at t-15, boluses kept whole).
-+        let annotatedDoses = doses
-+            .trimmed(to: lastDoseStartDate)
-+            .annotated(with: basal)
-+
-+        // Fail safe (disable the damper) rather than trip glucoseEffects' ISF-coverage
-+        // preconditionFailure, which would crash automated dosing.
-+        for dose in annotatedDoses {
-+            guard let isf = sensitivityMgdlPerUnit.closestPrior(to: dose.startDate), isf.endDate >= dose.startDate else {
-+                return nil
-+            }
-+        }
-+
-+        let effects = annotatedDoses.glucoseEffects(insulinSensitivityHistoryMgdlPerUnit: sensitivityMgdlPerUnit, from: anchorDate.addingTimeInterval(.minutes(-5)))
-+
-+        // Sum of positive 5-min deltas — the predicted future rise from negative insulin.
-+        var posDeltaSum = 0.0
-+        for (offset, effect) in effects.enumerated() where offset > 0 {
-+            let delta = effect.mgdl - effects[offset - 1].mgdl
-+            posDeltaSum += max(0, delta)
-+        }
-+
-+        guard let isfMgdlPerUnit = sensitivityMgdlPerUnit.closestPrior(to: anchorDate)?.value,
-+              let basalRate = basal.closestPrior(to: anchorDate)?.value else {
-+            return nil
-+        }
-+
-+        // anchorScale is ~1 hour for rapid-acting adult, ~44 min for ultra-rapid insulins.
-+        let model = (recommendationInsulinModel as? AlgorithmInsulinModel)?.model
-+        let anchorScale: Double
-+        if let expModel = model as? LoopKit.ExponentialInsulinModel {
-+            anchorScale = 0.8 * expModel.peakActivityTime.hours
-+        } else if let preset = model as? LoopKit.ExponentialInsulinModelPreset {
-+            anchorScale = 0.8 * preset.peakActivity.hours
-+        } else if let expModel = recommendationInsulinModel as? LoopAlgorithm.ExponentialInsulinModel {
-+            anchorScale = 0.8 * expModel.peakActivityTime.hours
-+        } else if let preset = recommendationInsulinModel as? LoopAlgorithm.ExponentialInsulinModelPreset {
-+            anchorScale = 0.8 * preset.peakActivity.hours
-+        } else {
-+            anchorScale = 1.0
-+        }
-+
-+        let marginalSlope = 0.05
-+        let anchorAlpha = 0.75
-+        // anchorPoint is unaffected by overrides (the basal and ISF multipliers cancel out).
-+        let anchorPoint = anchorScale * basalRate * isfMgdlPerUnit
-+
-+        // A 0 U/hr basal segment would make anchorPoint 0 → NaN → constant 95% damping; disable instead.
-+        guard anchorPoint > 0 else { return nil }
-+
-+        let alpha = Self.calculateNegativeInsulinDamperAlpha(anchorAlpha, anchorPoint, marginalSlope, posDeltaSum)
-+        // alpha should never be less than marginalSlope
-+        return max(0, 1 - max(marginalSlope, alpha))
-+    }
- }
-Submodule LoopAlgorithm contains modified content
-diff --git a/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift b/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
-index da31827..4a973e9 100644
---- a/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
-+++ b/LoopAlgorithm/Sources/LoopAlgorithm/AlgorithmInput.swift
-@@ -60,6 +60,7 @@ public protocol AlgorithmInput {
-     /// on an input holding the experiment's whole window. When set, the run uses it instead of computing the
-     /// level, so the input needs only the usual history. When nil the level is computed from this input.
-     var slowRetrospectiveCorrectionLevel: Double? { get }
-+    var negativeInsulinDamper: Double? { get } // Optional negative-insulin-damper coefficient in [0,1]; nil = disabled
- }
- 
- public extension AlgorithmInput {
-@@ -67,6 +68,7 @@ public extension AlgorithmInput {
-     var experiments: Set<ExperimentOption> { [] }
-     var volatilityBaseline: Double? { nil }
-     var slowRetrospectiveCorrectionLevel: Double? { nil }
-+    var negativeInsulinDamper: Double? { nil }
- }
- 
- extension AlgorithmInput {
-diff --git a/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift b/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
-index 7f9be8b..e366b13 100644
---- a/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
-+++ b/LoopAlgorithm/Sources/LoopAlgorithm/LoopAlgorithm.swift
-@@ -179,7 +179,8 @@ public struct Algorithm {
-         gradualTransitionsThreshold: Double? = 40.0,
-         momentumVelocityMaximumMgdlPerMinute: Double? = nil,
-         emulation: AlgorithmEmulationOptions = AlgorithmEmulationOptions(),
--        experiments: Set<ExperimentOption> = []
-+        experiments: Set<ExperimentOption> = [],
-+        negativeInsulinDamper: Double? = nil
-     ) -> LoopPrediction<CarbType> where CarbType: CarbEntry, GlucoseType: GlucoseSampleValue, InsulinDoseType: InsulinDose {
-         generatePrediction(
-             start: start,
-@@ -198,7 +199,8 @@ public struct Algorithm {
-             gradualTransitionsThreshold: gradualTransitionsThreshold,
-             momentumVelocityMaximum: momentumVelocityMaximumMgdlPerMinute.map { LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: $0) },
-             emulation: emulation,
--            experiments: experiments
-+            experiments: experiments,
-+            negativeInsulinDamper: negativeInsulinDamper
-         )
-     }
- 
-@@ -219,7 +221,8 @@ public struct Algorithm {
-         gradualTransitionsThreshold: Double? = 40.0,
-         momentumVelocityMaximum: LoopQuantity? = nil,
-         emulation: AlgorithmEmulationOptions = AlgorithmEmulationOptions(),
--        experiments: Set<ExperimentOption> = []
-+        experiments: Set<ExperimentOption> = [],
-+        negativeInsulinDamper: Double? = nil
-     ) -> LoopPrediction<CarbType> where CarbType: CarbEntry, GlucoseType: GlucoseSampleValue, InsulinDoseType: InsulinDose {
- 
-         var prediction: [PredictedGlucoseValue] = []
-@@ -393,6 +396,26 @@ public struct Algorithm {
-                 effects: effects
-             )
- 
-+            // Negative Insulin Damper: multiply positive prediction deltas by (1 - damper),
-+            // leaving negative deltas untouched. The coefficient is computed by the app
-+            // and is nil (no-op) unless the experiment is enabled.
-+            if let damper = negativeInsulinDamper {
-+                let alpha = 1 - damper
-+                var dampedPrediction = [PredictedGlucoseValue]()
-+                var value = 0.0
-+                for (offset, element) in prediction.enumerated() {
-+                    if offset == 0 {
-+                        value = element.quantity.doubleValue(for: .milligramsPerDeciliter)
-+                        dampedPrediction.append(element)
-+                        continue
-+                    }
-+                    let delta = element.quantity.doubleValue(for: .milligramsPerDeciliter) - prediction[offset - 1].quantity.doubleValue(for: .milligramsPerDeciliter)
-+                    value += delta > 0 ? alpha * delta : delta
-+                    dampedPrediction.append(PredictedGlucoseValue(startDate: element.startDate, quantity: LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: value)))
-+                }
-+                prediction = dampedPrediction
-+            }
-+
-             // Dosing requires prediction entries at least as long as the insulin model duration.
-             // If our prediction is shorter than that, then extend it here.
-             let finalDate = start.addingTimeInterval(InsulinMath.defaultInsulinActivityDuration)
-@@ -901,7 +924,8 @@ public struct Algorithm {
-             carbAbsorptionModel: input.carbAbsorptionModel.model,
-             gradualTransitionsThreshold: input.gradualTransitionsThreshold,
-             emulation: input.emulation ?? AlgorithmEmulationOptions(),
--            experiments: input.experiments
-+            experiments: input.experiments,
-+            negativeInsulinDamper: input.negativeInsulinDamper
-         )
-     }
- 
 diff --git a/negative_insulin.loopcustomization b/negative_insulin.loopcustomization
 new file mode 100644
 index 0000000..e69de29

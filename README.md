@@ -32,22 +32,22 @@ Verify from the workspace root with `git apply --reverse --check Customizations/
 
 ## Provenance
 
-Workspace base [5c657132](https://github.com/LoopKit/LoopWorkspace/commit/5c657132992fda7670f0843f3a4b2b6428d49cf2). The patch concatenates the following [Loop and Learn customization](https://github.com/loopandlearn/customization/tree/817af0147828a5267028b95bf16c72f695fedb6a) files in order, without source edits.
+Workspace base [b5bcc626](https://github.com/LoopKit/LoopWorkspace/commit/b5bcc6269ddf55b05da0c703ebaebc4a76e96b00). The patch rebases the following [Loop and Learn customization](https://github.com/loopandlearn/customization/tree/817af0147828a5267028b95bf16c72f695fedb6a) files onto this workspace, retaining both sets of LoopKit Xcode project references.
 
 1. `profiles/dev_profiles.patch`
 2. `basal_lock/dev_basal_lock.patch`
 3. `negative_insulin/dev_negative_insulin.patch`
 
-SHA-256 of Customizations/Loop.patch is `290f6c95587e57a66ed79d890ba30092b37e9f39370c37c30e04647ca19a03ea`.
+SHA-256 of Customizations/Loop.patch is `33f531117e0c3101560158a656c6185276cae125e92e018567eff2ff02a2a643`.
 
 | Repository | Base commit |
 | --- | --- |
-| Loop | `ed1e894b38be3c0ad746e8b77b11f71005478cf5` |
-| LoopKit | `48aeb98bfa0e31bac65fb9c9dca6d4109f2f5903` |
+| Loop | `85558f84e14ef7e7b8c95bf84a8ef405f179c474` |
+| LoopKit | `13d19ee313c378dee5633267d0ca6d4114a111b0` |
 | LoopAlgorithm | `aa0be3e36a9d0095368c6112ef87482ad22e09d6` |
 | LoopOnboarding | `591338b7ad355e8f5caf846ad909ad7339b78ad5` |
 | NightscoutService | `00276930cecd849bc0683e8719804cc61d06f94d` |
-| TidepoolService | `7885117189bc75f0a7cb4343d9bf2c155753ff26` |
+| TidepoolService | `68ba95fc298d717f973c3e69eadd84c504c6bd95` |
 
 ---
 
