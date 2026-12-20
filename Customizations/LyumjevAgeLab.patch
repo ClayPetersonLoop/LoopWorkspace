@@ -1,0 +1,128 @@
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -300,6 +300,15 @@
+         case .fiasp:
+             return ExponentialInsulinModelPreset.fiasp
+         case .lyumjev:
++#if os(iOS) && targetEnvironment(simulator)
++            if let devices = deliveryDelegate as? DeviceDataManager,
++               devices.pumpManager is TestingPumpManager,
++               devices.cgmManager is TestingCGMManager,
++               devices.pumpManager?.status.insulinType == .lyumjev,
++               let experiment = ClayAgeLab.activeModel {
++                return experiment
++            }
++#endif
+             return ExponentialInsulinModelPreset.lyumjev
+         case .afrezza:
+             return ExponentialInsulinModelPreset.afrezza
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -84,6 +84,9 @@
+                     if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
+                         Section {
+                             NavigationLink("Insulin Model Comparison") { ClayModelPreview() }
++#if os(iOS) && targetEnvironment(simulator)
++                            NavigationLink("Lyumjev pod aging · simulation") { ClayAgeLab() }
++#endif
+                         } header: {
+                             Text("Simulator")
+                         }
+@@ -979,6 +982,97 @@
+     }
+ }
+ 
++#if os(iOS) && targetEnvironment(simulator)
++// Fixed-age sensitivity experiment. No stored insulin identity or app settings are changed.
++@MainActor
++struct ClayAgeLab: View {
++    enum Level: String, CaseIterable, Hashable {
++        case off = "Off", light = "Light", medium = "Medium", heavy = "Heavy"
++        var factor: Double {
++            switch self {
++            case .off: return 0
++            case .light: return 0.5
++            case .medium: return 1
++            case .heavy: return 1.5
++            }
++        }
++    }
++    struct Scenario {
++        var level: Level = .off
++        var hours = 0
++        var weight: Double { level.factor * Double(min(72, max(0, hours))) / 72.0 }
++        var model: LoopKit.ExponentialInsulinModel? {
++            guard weight > 0 else { return nil }
++            let base = LoopKit.ExponentialInsulinModelPreset.lyumjev
++            return LoopKit.ExponentialInsulinModel(
++                actionDuration: base.actionDuration + 1800 * weight,
++                peakActivityTime: base.peakActivity + 300 * weight,
++                delay: base.delay)
++        }
++    }
++    private static var applied = Scenario()
++    private static var lookups = 0
++    static var activeModel: LoopKit.ExponentialInsulinModel? {
++        guard let model = applied.model else { return nil }
++        lookups += 1
++        return model
++    }
++    @State private var observed = 0
++    @State private var draft = Scenario()
++    @State private var saved = Scenario()
++
++    var body: some View {
++        Form {
++            Section {
++                Text("Simulation only · Synthetic data").bold()
++                Text("Selected for the next calculation: \(saved.level.rawValue), \(saved.hours) h")
++                Text("Adjusted Lyumjev model lookups since Apply: \(observed)")
++                Button("Refresh lookup count") { observed = Self.lookups }
++                Text("Requires both simulated devices and Lyumjev on the mock pump. Only explicitly tagged Lyumjev doses use this curve. A single age applies to all of them. Restarting the app resets this experiment.")
++            }
++            Section {
++                Picker("Aging", selection: $draft.level) {
++                    ForEach(Level.allCases, id: \.rawValue) { item in
++                        Text(item.rawValue).tag(item)
++                    }
++                }.pickerStyle(.segmented)
++                Stepper("Simulated age: \(draft.hours) h", value: $draft.hours, in: 0...72)
++                HStack {
++                    ForEach([0, 24, 48, 72], id: \.self) { hour in
++                        Button("\(hour) h") { draft.hours = hour }.buttonStyle(.borderless)
++                    }
++                }
++                if let model = draft.model {
++                    Text("Peak \(model.peakActivityTime / 60, specifier: "%.2f") min · Duration \(model.actionDuration / 60, specifier: "%.2f") min")
++                } else {
++                    Text("Standard Lyumjev curve")
++                }
++                Button("Apply to next simulated calculation") {
++                    Self.lookups = 0
++                    observed = 0
++                    Self.applied = draft
++                    saved = draft
++                }
++                Button("Restore standard Lyumjev") {
++                    Self.lookups = 0
++                    observed = 0
++                    Self.applied = Scenario()
++                    saved = Self.applied
++                    draft = saved
++                }
++            }
++            Text("This does not force a cycle or refresh cached results. The separate comparison chart has its own controls.")
++        }
++        .navigationTitle("Lyumjev aging lab")
++        .onAppear {
++            observed = Self.lookups
++            saved = Self.applied
++            draft = saved
++        }
++    }
++}
++#endif
++
+ // Local preview only. No settings store, device or prediction inputs.
+ private struct ClayModelPreview: View {
+     private typealias Preset = LoopAlgorithm.ExponentialInsulinModelPreset
