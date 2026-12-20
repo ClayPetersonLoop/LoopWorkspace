@@ -1,6 +1,16 @@
 --- a/Loop/Loop/Managers/LoopDataManager.swift
 +++ b/Loop/Loop/Managers/LoopDataManager.swift
-@@ -300,6 +300,15 @@
+@@ -13,6 +13,9 @@
+ import LoopKitUI
+ import LoopCore
+ import WidgetKit
++#if os(iOS) && targetEnvironment(simulator)
++import LoopTestingKit
++#endif
+ 
+ 
+ protocol DosingManagerDelegate {
+@@ -300,6 +303,15 @@
          case .fiasp:
              return ExponentialInsulinModelPreset.fiasp
          case .lyumjev:
