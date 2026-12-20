@@ -1,5 +1,17 @@
 # LoopWorkspace · clay-dev
 
+## Optional Lyumjev aging experiment for iOS Simulator
+
+Use a fresh recursive clone on a Mac. Before applying any other patch, run `bash Customizations/build-aging-simulator.sh` from the workspace root. This applies the three patches in order, parses both changed files and builds for the generic iOS Simulator without installing or launching. For a repeat build use Xcode directly. Local edits from other checkouts are outside this clone.
+
+Only launch on an isolated simulator with outbound connections blocked, synthetic history, Pump Simulator and CGM Simulator. Choose Lyumjev in the mock pump. Use Settings → Simulator → Lyumjev pod aging · simulation. The separate comparison graph remains independent.
+
+The standard model is the default. Apply selects the curve used on subsequent eligible LoopDataManager model lookups. Reopen after a cycle and check the lookup count. Zero means there is no evidence the adjusted model ran. A positive count confirms a lookup only. It does not establish that every IOB display, cache, prediction, historical dose or recommendation used that curve. No cycle is forced. Restore or relaunch resets the selection.
+
+The simulated age is manual and fixed for each trial. It applies to all explicitly tagged Lyumjev doses resolved by this path while the mock pump is set to Lyumjev. Other types, missing types and Fiasp keep their original behavior. There is no automatic pod clock or per-dose age history. For comparisons use identical synthetic inputs, including time, at 0, 24, 48 and 72 hours and compare with Off. Check for effects beyond the original forecast window.
+
+At 72 h, Medium shifts the preset peak by 5 minutes and duration by 30 minutes. The offsets scale linearly from zero, with Light at 0.5× and Heavy at 1.5×. Delay stays fixed. These are experimental sensitivity scenarios without clinical validation. The code is excluded from physical-device builds. Do not use outputs for treatment.
+
 ## First checkout on a Mac
 
 Use a new folder to keep other builds intact. Run the following block once in Terminal. It stops on any failed step. The recursive clone fetches the pinned repositories. The first patch adds the three customizations. The second adds the simulator preview. No Build Select, patch downloader, or Xcode build hook is involved.
