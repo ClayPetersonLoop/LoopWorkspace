@@ -1,0 +1,178 @@
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -83,9 +83,8 @@
+                     loopSection
+                     if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
+                         Section {
+-                            NavigationLink("Insulin Model Comparison") { ClayModelPreview() }
+ #if os(iOS) && targetEnvironment(simulator)
+-                            NavigationLink("Lyumjev pod aging · simulation") { ClayAgeLab() }
++                            NavigationLink("Sliding insulin model · simulation") { ClayAgeLab() }
+ #endif
+                         } header: {
+                             Text("Simulator")
+@@ -997,10 +996,31 @@
+             }
+         }
+     }
+-    struct Scenario {
+-        var level: Level = .off
++    struct Scenario: Equatable {
++        var level: Level = .medium
++        var enabled = false
++        var start = 0
+         var hours = 0
+-        var weight: Double { level.factor * Double(min(72, max(0, hours))) / 72.0 }
++        var weight: Double {
++            guard enabled else { return 0 }
++            return level.factor * Double(max(0, min(hours, 72) - start)) / Double(72 - start)
++        }
++        var phase: String {
++            if !enabled { return "Off" }
++            if hours < start { return "Waiting until 24 h" }
++            if hours == start { return "At start · standard DIA" }
++            return hours >= 72 ? "Final DIA reached" : "Sliding"
++        }
++        var dia: String {
++            let seconds = model?.actionDuration ?? LoopKit.ExponentialInsulinModelPreset.lyumjev.actionDuration
++            let minutes = Int((seconds / 60).rounded())
++            return "\(minutes / 60) h \(minutes % 60) min"
++        }
++        var finalDIA: String {
++            var end = self
++            end.hours = 72
++            return end.dia
++        }
+         var model: LoopKit.ExponentialInsulinModel? {
+             guard weight > 0 else { return nil }
+             let base = LoopKit.ExponentialInsulinModelPreset.lyumjev
+@@ -1011,6 +1031,12 @@
+         }
+     }
+     private static var applied = Scenario()
++    static var simulatedHours: Int { applied.hours }
++    static func reminder(at hours: Int) -> String? {
++        if hours >= 72 { return "CHANGE POD NOW · \(hours) h" }
++        if hours >= 60 { return "Change pod soon · \(hours) h\nModeled DIA may be less reliable." }
++        return nil
++    }
+     private static var lookups = 0
+     static var activeModel: LoopKit.ExponentialInsulinModel? {
+         guard let model = applied.model else { return nil }
+@@ -1025,27 +1051,40 @@
+         Form {
+             Section {
+                 Text("Simulation only · Synthetic data").bold()
+-                Text("Selected for the next calculation: \(saved.level.rawValue), \(saved.hours) h")
+-                Text("Adjusted Lyumjev model lookups since Apply: \(observed)")
+-                Button("Refresh lookup count") { observed = Self.lookups }
+-                Text("Requires both simulated devices and Lyumjev on the mock pump. Only explicitly tagged Lyumjev doses use this curve. A single age applies to all of them. Restarting the app resets this experiment.")
++                Text("Applied simulation · \(saved.phase)").bold()
++                Text("Cannula age · \(saved.hours) h (fixed)")
++                Text("Selected DIA · \(saved.dia)")
++                Text("Final DIA at 72 h · \(saved.finalDIA)")
++                if saved.weight > 0 {
++                    Text(observed == 0 ? "Adjusted model use unconfirmed" : "Adjusted model requested · \(observed) lookups")
++                    Button("Refresh status") { observed = Self.lookups }
++                }
++                Text("A lookup does not confirm a completed calculation. Requires simulated devices and Lyumjev on the mock pump. Relaunch resets this experiment.").font(.footnote)
+             }
+             Section {
+-                Picker("Aging", selection: $draft.level) {
+-                    ForEach(Level.allCases, id: \.rawValue) { item in
+-                        Text(item.rawValue).tag(item)
+-                    }
+-                }.pickerStyle(.segmented)
+-                Stepper("Simulated age: \(draft.hours) h", value: $draft.hours, in: 0...72)
++                Toggle("Sliding model", isOn: $draft.enabled)
++                if draft.enabled {
++                    Picker("Start", selection: $draft.start) {
++                        Text("Pod start").tag(0)
++                        Text("After 24 h").tag(24)
++                    }.pickerStyle(.segmented)
++                    Text("Decay rate · total DIA increase by 72 h")
++                    Picker("Decay rate", selection: $draft.level) {
++                        Text("+15 min").tag(Level.light)
++                        Text("+30 min").tag(Level.medium)
++                        Text("+45 min").tag(Level.heavy)
++                    }.pickerStyle(.segmented)
++                    Text("Linear from start to 72 h. Peak also shifts by \(5 * draft.level.factor, specifier: "%.1f") min at 72 h.").font(.footnote)
++                }
++                Stepper("Simulated age: \(draft.hours) h", value: $draft.hours, in: 0...96)
+                 HStack {
+-                    ForEach([0, 24, 48, 72], id: \.self) { hour in
++                    ForEach([0, 24, 59, 60, 71, 72], id: \.self) { hour in
+                         Button("\(hour) h") { draft.hours = hour }.buttonStyle(.borderless)
+                     }
+                 }
+-                if let model = draft.model {
+-                    Text("Peak \(model.peakActivityTime / 60, specifier: "%.2f") min · Duration \(model.actionDuration / 60, specifier: "%.2f") min")
+-                } else {
+-                    Text("Standard Lyumjev curve")
++                if draft != saved {
++                    Text("Not applied · \(draft.phase)").bold()
++                    Text("Preview DIA · \(draft.dia) → \(draft.finalDIA) at 72 h")
+                 }
+                 Button("Apply to next simulated calculation") {
+                     Self.lookups = 0
+@@ -1056,14 +1095,14 @@
+                 Button("Restore standard Lyumjev") {
+                     Self.lookups = 0
+                     observed = 0
+-                    Self.applied = Scenario()
++                    Self.applied = Scenario(hours: saved.hours)
+                     saved = Self.applied
+                     draft = saved
+                 }
+             }
+-            Text("This does not force a cycle or refresh cached results. The separate comparison chart has its own controls.")
+-        }
+-        .navigationTitle("Lyumjev aging lab")
++            Text("This does not force a cycle or refresh cached results. Return to the dashboard to see simulated pod reminders.")
++        }
++        .navigationTitle("Sliding insulin model")
+         .onAppear {
+             observed = Self.lookups
+             saved = Self.applied
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
+@@ -240,8 +240,39 @@
+ 
+     private var appearedOnce = false
+     
++#if os(iOS) && targetEnvironment(simulator)
++    private let simulatedPodHeader = UILabel()
++
++    private func refreshSimulatedPodHeader() {
++        let label = simulatedPodHeader
++        guard tableView.tableHeaderView == nil || tableView.tableHeaderView === label else { return }
++        let hours = ClayAgeLab.simulatedHours
++        guard deviceManager.pumpManager is TestingPumpManager,
++              deviceManager.cgmManager is TestingCGMManager,
++              let message = ClayAgeLab.reminder(at: hours) else {
++            if tableView.tableHeaderView === label { tableView.tableHeaderView = nil }
++            return
++        }
++        let urgent = hours >= 72
++        label.numberOfLines = 0
++        label.textAlignment = .center
++        label.font = .preferredFont(forTextStyle: urgent ? .title2 : .headline)
++        label.adjustsFontForContentSizeCategory = true
++        label.textColor = urgent ? .white : .black
++        label.backgroundColor = urgent ? UIColor(red: 0.68, green: 0.06, blue: 0.12, alpha: 1) : .systemYellow
++        label.text = "SIMULATION ONLY\n" + message
++        let width = max(1, tableView.bounds.width)
++        let height = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
++        label.frame = CGRect(x: 0, y: 0, width: width, height: ceil(height) + (urgent ? 32 : 20))
++        tableView.tableHeaderView = label
++    }
++#endif
++
+     override func viewWillAppear(_ animated: Bool) {
+         super.viewWillAppear(animated)
++#if os(iOS) && targetEnvironment(simulator)
++        refreshSimulatedPodHeader()
++#endif
+ 
+         navigationController?.setNavigationBarHidden(true, animated: animated)
+         navigationController?.setToolbarHidden(true, animated: animated)
