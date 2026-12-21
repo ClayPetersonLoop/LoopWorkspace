@@ -1,0 +1,25 @@
+// !$*UTF8*$!
+{
+archiveVersion = 1;
+classes = {};
+objectVersion = 56;
+objects = {
+AB0000000000000000000001 = {isa = PBXProject; buildConfigurationList = AB0000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base,); mainGroup = AB0000000000000000000003; productRefGroup = AB0000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (AB0000000000000000000005,); };
+AB0000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (AB0000000000000000000006,AB0000000000000000000007,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+AB0000000000000000000003 = {isa = PBXGroup; children = (AB0000000000000000000008,AB0000000000000000000004,); sourceTree = "<group>"; };
+AB0000000000000000000004 = {isa = PBXGroup; children = (AB0000000000000000000009,); name = Products; sourceTree = "<group>"; };
+AB0000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = AB0000000000000000000010; buildPhases = (AB0000000000000000000011,AB0000000000000000000012,AB0000000000000000000013,); buildRules = (); dependencies = (); name = LoopLab; productName = LoopLab; productReference = AB0000000000000000000009; productType = "com.apple.product-type.application"; };
+AB0000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopLab.swift; sourceTree = "<group>"; };
+AB0000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LoopLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+AB0000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (AB0000000000000000000014,AB0000000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+AB0000000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AB0000000000000000000016,); runOnlyForDeploymentPostprocessing = 0; };
+AB0000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+AB0000000000000000000013 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+AB0000000000000000000016 = {isa = PBXBuildFile; fileRef = AB0000000000000000000008; };
+AB0000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES;}; name = Debug; };
+AB0000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; PRODUCT_BUNDLE_IDENTIFIER = com.culdeus.looplab.burner; PRODUCT_NAME = LoopLab; TARGETED_DEVICE_FAMILY = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Loop Lab"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1;}; name = Debug; };
+AB0000000000000000000007 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES;}; name = Release; };
+AB0000000000000000000015 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; PRODUCT_BUNDLE_IDENTIFIER = com.culdeus.looplab.burner; PRODUCT_NAME = LoopLab; TARGETED_DEVICE_FAMILY = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Loop Lab"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1;}; name = Release; };
+};
+rootObject = AB0000000000000000000001;
+}
