@@ -1,0 +1,470 @@
+diff --git a/Loop/Loop/View Controllers/StatusTableViewController.swift b/Loop/Loop/View Controllers/StatusTableViewController.swift
+index f54b5bc..854a2ff 100644
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift	
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift	
+@@ -240,39 +240,96 @@ final class StatusTableViewController: LoopChartsTableViewController {
+ 
+     private var appearedOnce = false
+     
+-#if os(iOS) && targetEnvironment(simulator)
+-    private let simulatedPodHeader = UILabel()
++    private var clayClock: Timer?
++    private let claySummary = UILabel()
+ 
+-    private func refreshSimulatedPodHeader() {
+-        let label = simulatedPodHeader
++    private func refreshClaySummary() {
++        let label = claySummary
+         guard tableView.tableHeaderView == nil || tableView.tableHeaderView === label else { return }
+-        let hours = ClayAgeLab.simulatedHours
+-        guard deviceManager.pumpManager is TestingPumpManager,
+-              deviceManager.cgmManager is TestingCGMManager,
+-              let message = ClayAgeLab.reminder(at: hours) else {
++        let pump = deviceManager.pumpManager
++        let mock = pump is TestingPumpManager && deviceManager.cgmManager is TestingCGMManager
++        let now = Date()
++        var lines = [String]()
++        var age: Int?
++        func elapsed(_ date: Date) -> String {
++            let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
++            return "\(minutes / 60) h \(minutes % 60) min"
++        }
++        if mock {
++            let sample = ClayAgeLab.dashboard
++            age = sample.hours
++            lines.append("PREVIEW ONLY · Mock pod \(sample.hours) h")
++            lines.append("\(sample.phase) · DIA \(sample.dia) → \(sample.finalDIA)")
++            #if !targetEnvironment(simulator)
++            lines.append("Sliding model inactive on phone")
++            #endif
++            if let start = sample.pauseStart {
++                let kind = sample.pause == 1 ? "Suspended" : "Zero basal"
++                lines.append("Example · \(kind) for \(elapsed(start))")
++            }
++            if sample.previewLow {
++                lines.append("Sample low · 64 mg/dL · IOB 0.4 U · COB 6 g")
++                lines.append("Recovery carbs · — g (layout only)")
++            }
++        } else if let pump = pump, pump.pluginIdentifier == "Omni" {
++            if let pod = pump.rawState["podState"] as? [String: Any],
++               let start = pod["activatedAt"] as? Date, start <= now {
++                age = Int(now.timeIntervalSince(start) / 3600)
++                lines.append("Pod age · \(elapsed(start)) since activation")
++            } else {
++                lines.append("Pod age unavailable")
++            }
++        }
++        if let status = pump?.status {
++            if status.deliveryIsUncertain {
++                lines.append("Delivery uncertain · timer unavailable")
++            } else {
++                switch status.basalDeliveryState {
++                case .suspended(let start) where start <= now:
++                    lines.append("Reported suspension · \(elapsed(start))")
++                case .tempBasal(let dose) where dose.unitsPerHour == 0 && dose.startDate <= now && dose.endDate > now:
++                    lines.append("Current zero basal · \(elapsed(dose.startDate))")
++                default: break
++                }
++            }
++        }
++        if !mock && !lines.isEmpty {
++            if let date = loopManager.mostRecentPumpDataDate, date <= now {
++                lines.append("Last pump data · \(elapsed(date)) ago")
++            } else {
++                lines.append("Pump data time unavailable")
++            }
++        }
++        let hours = age ?? 0
++        if let reminder = ClayAgeLab.reminder(at: hours) {
++            lines.insert((mock ? "PREVIEW · " : "") + reminder, at: 0)
++        }
++        guard !lines.isEmpty else {
+             if tableView.tableHeaderView === label { tableView.tableHeaderView = nil }
+             return
+         }
+-        let urgent = hours >= 72
++        let width = max(1, tableView.bounds.width)
++        let message = lines.joined(separator: "\n")
++        let font = UIFont.preferredFont(forTextStyle: hours >= 72 ? .headline : .subheadline)
++        if tableView.tableHeaderView === label && label.text == message && label.bounds.width == width && label.font == font { return }
++        label.text = message
+         label.numberOfLines = 0
++        label.font = font
+         label.textAlignment = .center
+-        label.font = .preferredFont(forTextStyle: urgent ? .title2 : .headline)
+-        label.adjustsFontForContentSizeCategory = true
+-        label.textColor = urgent ? .white : .black
+-        label.backgroundColor = urgent ? UIColor(red: 0.68, green: 0.06, blue: 0.12, alpha: 1) : .systemYellow
+-        label.text = "SIMULATION ONLY\n" + message
+-        let width = max(1, tableView.bounds.width)
++        label.textColor = hours >= 72 ? .white : (hours >= 60 ? .black : .label)
++        label.backgroundColor = hours >= 72 ? UIColor(red: 0.68, green: 0.06, blue: 0.12, alpha: 1) : (hours >= 60 ? .systemYellow : .secondarySystemBackground)
+         let height = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+-        label.frame = CGRect(x: 0, y: 0, width: width, height: ceil(height) + (urgent ? 32 : 20))
++        label.frame = CGRect(x: 0, y: 0, width: width, height: ceil(height) + (hours >= 72 ? 24 : 12))
+         tableView.tableHeaderView = label
+     }
+-#endif
+ 
+     override func viewWillAppear(_ animated: Bool) {
+         super.viewWillAppear(animated)
+-#if os(iOS) && targetEnvironment(simulator)
+-        refreshSimulatedPodHeader()
+-#endif
++        refreshClaySummary()
++        clayClock?.invalidate()
++        clayClock = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
++            Task { @MainActor [weak self] in self?.refreshClaySummary() }
++        }
+ 
+         navigationController?.setNavigationBarHidden(true, animated: animated)
+         navigationController?.setToolbarHidden(true, animated: animated)
+@@ -315,6 +372,8 @@ final class StatusTableViewController: LoopChartsTableViewController {
+ 
+     override func viewWillDisappear(_ animated: Bool) {
+         super.viewWillDisappear(animated)
++        clayClock?.invalidate()
++        clayClock = nil
+ 
+         onscreen = false
+ 
+@@ -581,6 +640,7 @@ final class StatusTableViewController: LoopChartsTableViewController {
+             return
+         }
+         
++        refreshClaySummary()
+         // This should be kept up to date immediately
+         hudView?.loopCompletionHUD.lastLoopCompleted = loopManager.lastLoopCompleted
+         hudView?.loopCompletionHUD.deviceIssue = deviceIssue
+diff --git a/Loop/Loop/Views/BolusEntryView.swift b/Loop/Loop/Views/BolusEntryView.swift
+index 0f976a5..e4f3507 100644
+--- a/Loop/Loop/Views/BolusEntryView.swift
++++ b/Loop/Loop/Views/BolusEntryView.swift
+@@ -330,8 +330,8 @@ struct BolusEntryView: View {
+ 
+     private var actionArea: some View {
+         VStack(spacing: 0) {
+-            if viewModel.isNoticeVisible {
+-                warning(for: viewModel.activeNotice!)
++            if viewModel.isNoticeVisible, let notice = viewModel.activeNotice, notice != .predictedGlucoseInRange {
++                warning(for: notice)
+                     .padding([.top, .horizontal])
+                     .transition(AnyTransition.opacity.combined(with: .move(edge: .bottom)))
+             }
+@@ -351,7 +351,7 @@ struct BolusEntryView: View {
+         case .predictedGlucoseBelowSuspendThreshold(suspendThreshold: let suspendThreshold):
+             let suspendThresholdString = displayGlucosePreference.format(suspendThreshold)
+             return WarningView(
+-                title: Text("No Bolus Recommended", comment: "Title for bolus screen notice when no bolus is recommended"),
++                title: Text("Glucose safety limit", comment: "Low prediction warning"),
+                 caption: Text("Your glucose is below or predicted to go below your glucose safety limit, \(suspendThresholdString).", comment: "Caption for bolus screen notice when no bolus is recommended due to prediction dropping below glucose safety limit")
+             )
+         case .staleGlucoseData:
+@@ -372,7 +372,7 @@ struct BolusEntryView: View {
+             )
+         case .predictedGlucoseInRange, .glucoseBelowTarget:
+             return WarningView(
+-                title: Text("No Bolus Recommended", comment: "Title for bolus screen notice when no bolus is recommended"),
++                title: Text("Glucose below target", comment: "Below target warning"),
+                 caption: Text("Based on your predicted glucose, no bolus is recommended.", comment: "Caption for bolus screen notice when no bolus is recommended for the predicted glucose")
+             )
+         }
+diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
+index cd118da..466dcb6 100644
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -7,8 +7,6 @@
+ //
+ 
+ import HealthKit
+-import struct LoopAlgorithm.ExponentialInsulinModel
+-import enum LoopAlgorithm.ExponentialInsulinModelPreset
+ import LoopKit
+ import LoopKitUI
+ import MockKit
+@@ -83,11 +81,9 @@ struct SettingsView: View {
+                     loopSection
+                     if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
+                         Section {
+-#if os(iOS) && targetEnvironment(simulator)
+-                            NavigationLink("Sliding insulin model · simulation") { ClayAgeLab() }
+-#endif
++                            NavigationLink("Model & dashboard review") { ClayAgeLab() }
+                         } header: {
+-                            Text("Simulator")
++                            Text("Simulated devices")
+                         }
+                     }
+                     if versionUpdateViewModel.softwareUpdateAvailable {
+@@ -981,7 +977,6 @@ struct DisplaySettingsView: View {
+     }
+ }
+ 
+-#if os(iOS) && targetEnvironment(simulator)
+ // Fixed-age sensitivity experiment. No stored insulin identity or app settings are changed.
+ @MainActor
+ struct ClayAgeLab: View {
+@@ -1001,6 +996,9 @@ struct ClayAgeLab: View {
+         var enabled = false
+         var start = 0
+         var hours = 0
++        var previewLow = false
++        var pause = 0
++        var pauseStart: Date? = nil
+         var weight: Double {
+             guard enabled else { return 0 }
+             return level.factor * Double(max(0, min(hours, 72) - start)) / Double(72 - start)
+@@ -1031,18 +1029,25 @@ struct ClayAgeLab: View {
+         }
+     }
+     private static var applied = Scenario()
+-    static var simulatedHours: Int { applied.hours }
++    static var dashboard: Scenario { applied }
++    #if os(iOS) && targetEnvironment(simulator)
++    static let deviceCaption = "Simulator • Simulated Lyumjev lookups only"
++    #else
++    static let deviceCaption = "UI preview only • Sliding model inactive on phone"
++    #endif
+     static func reminder(at hours: Int) -> String? {
+-        if hours >= 72 { return "CHANGE POD NOW · \(hours) h" }
++        if hours >= 72 { return "CHANGE POD NOW · \(hours) h\nModeled DIA may be less reliable." }
+         if hours >= 60 { return "Change pod soon · \(hours) h\nModeled DIA may be less reliable." }
+         return nil
+     }
+     private static var lookups = 0
++    #if os(iOS) && targetEnvironment(simulator)
+     static var activeModel: LoopKit.ExponentialInsulinModel? {
+         guard let model = applied.model else { return nil }
+         lookups += 1
+         return model
+     }
++    #endif
+     @State private var observed = 0
+     @State private var draft = Scenario()
+     @State private var saved = Scenario()
+@@ -1050,16 +1055,20 @@ struct ClayAgeLab: View {
+     var body: some View {
+         Form {
+             Section {
+-                Text("Simulation only · Synthetic data").bold()
+-                Text("Applied simulation · \(saved.phase)").bold()
+-                Text("Cannula age · \(saved.hours) h (fixed)")
+-                Text("Selected DIA · \(saved.dia)")
++                Text(Self.deviceCaption).bold()
++                Text("Preview · \(saved.phase)").bold()
++                Text("Mock pod age · \(saved.hours) h (fixed)")
++                Text("Preview DIA · \(saved.dia)")
+                 Text("Final DIA at 72 h · \(saved.finalDIA)")
++                #if os(iOS) && targetEnvironment(simulator)
+                 if saved.weight > 0 {
+                     Text(observed == 0 ? "Adjusted model use unconfirmed" : "Adjusted model requested · \(observed) lookups")
+                     Button("Refresh status") { observed = Self.lookups }
+                 }
+                 Text("A lookup does not confirm a completed calculation. Requires simulated devices and Lyumjev on the mock pump. Relaunch resets this experiment.").font(.footnote)
++                #else
++                Text("Synthetic values only. No change to insulin calculations. Relaunch clears the preview.").font(.footnote)
++                #endif
+             }
+             Section {
+                 Toggle("Sliding model", isOn: $draft.enabled)
+@@ -1077,30 +1086,44 @@ struct ClayAgeLab: View {
+                     Text("Linear from start to 72 h. Peak also shifts by \(5 * draft.level.factor, specifier: "%.1f") min at 72 h.").font(.footnote)
+                 }
+                 Stepper("Simulated age: \(draft.hours) h", value: $draft.hours, in: 0...96)
+-                HStack {
+-                    ForEach([0, 24, 59, 60, 71, 72], id: \.self) { hour in
++                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3)) {
++                    ForEach([0, 23, 24, 25, 48, 59, 60, 71, 72], id: \.self) { hour in
+                         Button("\(hour) h") { draft.hours = hour }.buttonStyle(.borderless)
+                     }
+                 }
++            }
++            Section {
++                Picker("Timer example", selection: $draft.pause) {
++                    Text("Pump status").tag(0)
++                    Text("Suspended").tag(1)
++                    Text("Zero basal").tag(2)
++                }
++                Toggle("Low recovery example", isOn: $draft.previewLow)
++                Text("Examples appear only on the mock dashboard. They do not change pump state, glucose or treatment.").font(.footnote)
++            }
++            Section {
+                 if draft != saved {
+                     Text("Not applied · \(draft.phase)").bold()
+                     Text("Preview DIA · \(draft.dia) → \(draft.finalDIA) at 72 h")
+                 }
+-                Button("Apply to next simulated calculation") {
++                Button("Apply preview") {
++                    if draft.pause != saved.pause {
++                        draft.pauseStart = draft.pause == 0 ? nil : Date()
++                    }
+                     Self.lookups = 0
+                     observed = 0
+                     Self.applied = draft
+                     saved = draft
+                 }
+-                Button("Restore standard Lyumjev") {
++                Button("Clear preview") {
+                     Self.lookups = 0
+                     observed = 0
+-                    Self.applied = Scenario(hours: saved.hours)
++                    Self.applied = Scenario()
+                     saved = Self.applied
+                     draft = saved
+                 }
+             }
+-            Text("This does not force a cycle or refresh cached results. Return to the dashboard to see simulated pod reminders.")
++            Text("Return to the main screen to review. Pod age stays fixed until you change it.")
+         }
+         .navigationTitle("Sliding insulin model")
+         .onAppear {
+@@ -1110,149 +1133,3 @@ struct ClayAgeLab: View {
+         }
+     }
+ }
+-#endif
+-
+-// Local preview only. No settings store, device or prediction inputs.
+-private struct ClayModelPreview: View {
+-    private typealias Preset = LoopAlgorithm.ExponentialInsulinModelPreset
+-    private let presets: [Preset] = [.rapidActingAdult, .rapidActingChild, .fiasp, .lyumjev, .afrezza]
+-    private let labels = ["Rapid-acting adult", "Rapid-acting child", "Fiasp", "Lyumjev", "Afrezza"]
+-    @State private var selection = 0
+-    @State private var peak = 75
+-    @State private var delay = 10
+-    @State private var duration = 360
+-
+-    @State private var sliding = false
+-    @State private var ageHours = 0
+-
+-    private var reference: Preset { presets[selection] }
+-    private var age: Double { Double(ageHours) }
+-    private var effectiveDelay: Double { sliding ? Double(delay) + age / 12 : reference.delay / 60 }
+-    private var effectivePeak: Double { sliding ? Double(peak) + age / 5 : reference.peakActivity / 60 }
+-    private var effectiveDuration: Double { sliding ? Double(duration) + age : reference.actionDuration / 60 }
+-
+-    private func copyPreset(_ index: Int) {
+-        let preset = presets[index]
+-        delay = Int(preset.delay / 60)
+-        peak = Int(preset.peakActivity / 60)
+-        duration = Int(preset.actionDuration / 60)
+-    }
+-
+-    var body: some View {
+-        Form {
+-            Section {
+-                Picker("Default model", selection: Binding(
+-                    get: { selection },
+-                    set: { index in
+-                        selection = index
+-                        copyPreset(index)
+-                    }
+-                )) {
+-                    ForEach(labels.indices, id: \.self) { i in
+-                        Text(labels[i]).tag(i)
+-                    }
+-                }
+-                Toggle("Sliding Model", isOn: $sliding)
+-                Text(sliding ? "Graph uses the sliding model at \(ageHours) h." : "Graph uses the default model. Aging is off.")
+-                    .font(.subheadline).bold()
+-                Text("Preview only. Loop predictions, IOB and delivery are unchanged. Leaving this screen resets the preview.")
+-                    .font(.footnote).foregroundColor(.secondary)
+-            }
+-            if sliding { controls }
+-            Section {
+-                if effectiveDuration > 2 * effectivePeak + 1 {
+-                    comparison
+-                } else {
+-                    Text("No preview. Increase duration or reduce peak. Duration must exceed twice the peak plus one minute.")
+-                }
+-            } header: {
+-                Text("Effect remaining · 100% to 0%")
+-            }
+-        }
+-        .navigationTitle("Insulin Model Comparison")
+-        .navigationBarTitleDisplayMode(.inline)
+-    }
+-
+-    private var controls: some View {
+-        Section {
+-            Stepper("Cannula age  \(ageHours) h", value: $ageHours, in: 0...96)
+-            SwiftUI.Slider(value: Binding<Double>(get: { age }, set: { ageHours = Int($0.rounded()) }), in: 0...96, step: 1)
+-                .accessibilityLabel("Simulated cannula age in hours")
+-            Stepper("Delay  \(delay) min", value: $delay, in: 0...180)
+-            Stepper("Peak  \(peak) min", value: $peak, in: 1...360)
+-            Stepper("Duration  \(duration) min", value: $duration, in: 5...1440, step: 5)
+-            Button("Reset to default at 0 h") {
+-                copyPreset(selection)
+-                ageHours = 0
+-            }
+-        } header: {
+-            Text("Simulated age and starting values")
+-        } footer: {
+-            Text("Delay adds 1 min per 12 h, peak adds 1 min per 5 h and duration adds 1 min per hour. Partial intervals count. Peak and duration start after the delay.")
+-        }
+-    }
+-
+-    private var comparison: some View {
+-        let model = LoopAlgorithm.ExponentialInsulinModel(
+-            actionDuration: effectiveDuration * 60,
+-            peakActivityTime: effectivePeak * 60,
+-            delay: effectiveDelay * 60
+-        )
+-        let span = max(reference.effectDuration, model.effectDuration)
+-        return VStack(alignment: .leading, spacing: 8) {
+-            Text(sliding ? "Sliding Model · \(ageHours) h" : "Default · \(labels[selection])").bold()
+-            Text("Delay \(effectiveDelay, specifier: "%.2f") · Peak \(effectivePeak, specifier: "%.2f") · Duration \(effectiveDuration, specifier: "%.2f") min")
+-                .monospacedDigit()
+-            GeometryReader { geometry in
+-                let width = geometry.size.width
+-                let minutes = span / 60
+-                let step = max(60, (minutes * 46 / Double(max(1, width)) / 60).rounded(.up) * 60)
+-                let ticks = Array(Swift.stride(from: 0.0, to: minutes, by: step)).filter {
+-                    $0 == 0 || (minutes - $0) / minutes * Double(width) > 52
+-                } + [minutes]
+-                ZStack(alignment: .topLeading) {
+-                    ForEach(ticks, id: \.self) { minute in
+-                        let x = width * CGFloat(minute / minutes)
+-                        Rectangle().fill(Color.secondary.opacity(0.24))
+-                            .frame(width: 1, height: 150)
+-                            .position(x: x, y: 75)
+-                        Text(tickLabel(minute))
+-                            .font(.caption2).monospacedDigit()
+-                            .lineLimit(1).minimumScaleFactor(0.6)
+-                            .frame(width: 52)
+-                            .position(x: x, y: 164)
+-                    }
+-                    curve(size: CGSize(width: width, height: 150), span: span) { reference.percentEffectRemaining(at: $0) }
+-                        .stroke(Color.blue, lineWidth: 2)
+-                    if sliding {
+-                        curve(size: CGSize(width: width, height: 150), span: span) { model.percentEffectRemaining(at: $0) }
+-                            .stroke(Color.orange, style: StrokeStyle(lineWidth: 3, dash: [6, 4]))
+-                    }
+-                }
+-                .frame(width: width, height: 180)
+-            }
+-            .frame(height: 180)
+-            .padding(.horizontal, 22)
+-            Text("Elapsed time (minutes)").frame(maxWidth: .infinity)
+-            Text("Blue solid · Default")
+-            if sliding { Text("Orange dashed · Sliding Model") }
+-            Text("Peak at \(effectiveDelay + effectivePeak, specifier: "%.2f") min · End at \(effectiveDuration + effectiveDelay, specifier: "%.2f") min")
+-        }
+-        .font(.footnote)
+-    }
+-
+-    private func tickLabel(_ minutes: Double) -> String {
+-        String(format: minutes == minutes.rounded() ? "%.0f" : "%.2f", minutes)
+-    }
+-
+-    private func curve(size: CGSize, span: Double, remaining: (Double) -> Double) -> Path {
+-        var path = Path()
+-        for i in 0...240 {
+-            let fraction = Double(i) / 240
+-            let value = remaining(span * fraction)
+-            let point = CGPoint(x: size.width * CGFloat(fraction), y: size.height * CGFloat(1 - min(1, max(0, value))))
+-            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+-        }
+-        return path
+-    }
+-}
