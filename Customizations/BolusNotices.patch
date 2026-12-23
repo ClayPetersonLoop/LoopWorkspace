@@ -1,0 +1,258 @@
+--- a/Loop/Loop/Views/BolusEntryView.swift
++++ b/Loop/Loop/Views/BolusEntryView.swift
+@@ -330,8 +330,14 @@
+ 
+     private var actionArea: some View {
+         VStack(spacing: 0) {
+-            if viewModel.isNoticeVisible, let notice = viewModel.activeNotice, notice != .predictedGlucoseInRange {
+-                warning(for: notice)
++            if viewModel.isNoticeVisible, let notice = viewModel.activeNotice {
++                if notice == .predictedGlucoseInRange {
++                    Text("Predicted glucose in range · No bolus recommended")
++                        .font(.footnote)
++                        .foregroundColor(.secondary)
++                } else {
++                    warning(for: notice)
++                }
+                     .padding([.top, .horizontal])
+                     .transition(AnyTransition.opacity.combined(with: .move(edge: .bottom)))
+             }
+@@ -372,7 +378,7 @@
+             )
+         case .predictedGlucoseInRange, .glucoseBelowTarget:
+             return WarningView(
+-                title: Text("Glucose below target", comment: "Below target warning"),
++                title: Text("Predicted glucose below target", comment: "Below target warning"),
+                 caption: Text("Based on your predicted glucose, no bolus is recommended.", comment: "Caption for bolus screen notice when no bolus is recommended for the predicted glucose")
+             )
+         }
+@@ -454,6 +460,11 @@
+                 title: Text("No Maximum Bolus Configured", comment: "Alert title for a missing maximum bolus setting error"),
+                 message: Text("The maximum bolus setting must be configured before a bolus can be delivered.", comment: "Alert message for a missing maximum bolus setting error")
+             )
++        case .deliveryUnconfirmed:
++            return SwiftUI.Alert(
++                title: Text("Bolus delivery not confirmed"),
++                message: Text("Check your pump and delivery history before taking any further action. Glucose or meal entries may already have been saved.")
++            )
+         case .carbEntryPersistenceFailure:
+             return SwiftUI.Alert(
+                 title: Text("Unable to Save Carb Entry", comment: "Alert title for a carb entry persistence error"),
+--- a/Loop/Loop/View Models/BolusEntryViewModel.swift
++++ b/Loop/Loop/View Models/BolusEntryViewModel.swift
+@@ -62,6 +62,7 @@
+         case bolusTooSmall
+         case noPumpManagerConfigured
+         case noMaxBolusConfigured
++        case deliveryUnconfirmed
+         case carbEntryPersistenceFailure
+         case manualGlucoseEntryOutOfAcceptableRange
+         case manualGlucoseEntryPersistenceFailure
+@@ -406,6 +407,8 @@
+                 try await delegate.enactBolus(units: amountToDeliver, metadata: DoseMetadata(origin: .user, device: .phone, decisionId: dosingDecision.id), activationType: activationType)
+             } catch {
+                 log.error("Failed to enact bolus: %{public}@", String(describing: error))
++                presentAlert(.deliveryUnconfirmed)
++                return false
+             }
+             self.analyticsServicesManager?.didBolus(source: "Phone")
+         }
+--- a/Loop/LoopTests/ViewModels/BolusEntryViewModelTests.swift
++++ b/Loop/LoopTests/ViewModels/BolusEntryViewModelTests.swift
+@@ -478,6 +478,15 @@
+     }
+ 
+ 
++    func testUnconfirmedMealBolus() async {
++        delegate.failDelivery = true
++        bolusEntryViewModel.recommendedBolus = Self.exampleBolusQuantity
++        bolusEntryViewModel.enteredBolus = Self.exampleBolusQuantity
++        let success = await bolusEntryViewModel.didPressActionButton()
++        XCTAssertFalse(success)
++        XCTAssertEqual(bolusEntryViewModel.activeAlert, .deliveryUnconfirmed)
++    }
++
+     func testDeliverBolusOnlyRecommendationAccepted() async throws {
+         bolusEntryViewModel.recommendedBolus = Self.exampleBolusQuantity
+         bolusEntryViewModel.enteredBolus = Self.exampleBolusQuantity
+@@ -949,10 +958,12 @@
+         bolusDosingDecisionsAdded.append((bolusDosingDecision, date))
+     }
+     
++    var failDelivery = false
+     var enactedBolusUnits: Double?
+     var enactedBolusActivationType: BolusActivationType?
+     var enactedBolusMetadata: DoseMetadata?
+     func enactBolus(units: Double, metadata: DoseMetadata, activationType: BolusActivationType) async throws {
++        if failDelivery { throw PumpManagerError.uncertainDelivery }
+         enactedBolusUnits = units
+         enactedBolusActivationType = activationType
+         enactedBolusMetadata = metadata
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -831,10 +831,12 @@
+         metadata.activationType = activationType
+         let doseId = await newDoseId(for: metadata)
+ 
++        let reportToEntry = metadata.origin == .user && metadata.device == .phone && !activationType.isAutomatic
+         do {
+             try await pumpManager.enactBolus(doseId: doseId, units: units, activationType: activationType)
+         } catch PumpManagerError.uncertainDelivery {
+-            // Do not generate notification on uncertain delivery error
++            // The existing uncertainty flow owns notifications.
++            if reportToEntry { throw PumpManagerError.uncertainDelivery }
+         } catch {
+             if !activationType.isAutomatic, let error = error as? PumpManagerError {
+                 do {
+@@ -843,6 +845,7 @@
+                     log.error("Error sending bolus failure notification %{public}@", String(describing: error))
+                 }
+             }
++            if reportToEntry { throw error }
+         }
+     }
+ 
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -957,7 +957,8 @@
+     
+     func enactBolus(units: Double, metadata: DoseMetadata, activationType: BolusActivationType) async throws {
+         let startDate = now
+-        try await deliveryDelegate?.enactBolus(units: units, metadata: metadata, activationType: activationType)
++        guard let deliveryDelegate else { throw LoopError.configurationError(.pumpManager) }
++        try await deliveryDelegate.enactBolus(units: units, metadata: metadata, activationType: activationType)
+         lastManualBolus = LastManualBolus(amount: units, startDate: startDate)
+     }
+     
+--- a/Loop/Loop/Views/SimpleBolusView.swift
++++ b/Loop/Loop/Views/SimpleBolusView.swift
+@@ -83,24 +83,10 @@
+     private var infoSection: some View {
+         HStack {
+             Image("Open Loop")
+-            Text("When out of Closed Loop mode, the app uses a simplified bolus calculator like a typical pump.")
++            Text("Closed Loop is off. Your pump and CGM continue to operate. Loop uses a simplified bolus calculator and won’t adjust dosing automatically.")
+                 .font(.footnote)
+                 .foregroundColor(.secondary)
+-            infoButton
+-        }
+-    }
+-    
+-    private var infoButton: some View {
+-        Button(
+-            action: {
+-                self.viewModel.activeAlert = .infoPopup
+-            },
+-            label: {
+-                Image(systemName: "info.circle")
+-                    .font(.system(size: 25))
+-                    .foregroundColor(.accentColor)
+-            }
+-        )
++        }
+     }
+     
+     private var summarySection: some View {
+@@ -284,6 +270,11 @@
+     
+     private func alert(for alert: SimpleBolusViewModel.Alert) -> SwiftUI.Alert {
+         switch alert {
++        case .deliveryUnconfirmed:
++            return SwiftUI.Alert(
++                title: Text("Bolus delivery not confirmed"),
++                message: Text("Check your pump and delivery history before taking any further action. Glucose or meal entries may already have been saved.")
++            )
+         case .carbEntryPersistenceFailure:
+             return SwiftUI.Alert(
+                 title: Text("Unable to Save Carb Entry", comment: "Alert title for a carb entry persistence error"),
+@@ -294,8 +285,6 @@
+                 title: Text("Unable to Save Manual Glucose Entry", comment: "Alert title for a manual glucose entry persistence error"),
+                 message: Text("An error occurred while trying to save your manual glucose entry.", comment: "Alert message for a manual glucose entry persistence error")
+             )
+-        case .infoPopup:
+-            return closedLoopOffInformationalModal()
+         }
+         
+     }
+@@ -308,7 +297,7 @@
+             if viewModel.bolusRecommended {
+                 title = Text("Low Glucose", comment: "Title for bolus screen warning when glucose is below suspend threshold, but a bolus is recommended")
+             } else {
+-                title = Text("No Bolus Recommended", comment: "Title for bolus screen warning when glucose is below suspend threshold, and a bolus is not recommended")
++                title = Text("Glucose Safety Limit · No Bolus Recommended", comment: "Title for bolus screen warning when glucose is below suspend threshold, and a bolus is not recommended")
+             }
+             let suspendThresholdString = formatGlucose(viewModel.suspendThreshold!)
+             return WarningView(
+@@ -329,7 +318,7 @@
+                 caption = NSLocalizedString("Your glucose is low. Eat carbs and monitor closely.", comment: "Bolus screen warning when no bolus is recommended due to glucose input value below recommendation threshold for meal bolus")
+             }
+             return WarningView(
+-                title: Text("No Bolus Recommended", comment: "Title for bolus screen warning when no bolus is recommended"),
++                title: Text("Low Glucose · No Bolus Recommended", comment: "Title for bolus screen warning when no bolus is recommended"),
+                 caption: Text(caption)
+             )
+         case .glucoseOutOfAllowedInputRange:
+@@ -354,12 +343,7 @@
+         }
+     }
+     
+-    private func closedLoopOffInformationalModal() -> SwiftUI.Alert {
+-        return SwiftUI.Alert(
+-            title: Text("Closed Loop OFF", comment: "Alert title for closed loop off informational modal"),
+-            message: Text(String(format: NSLocalizedString("%1$@ is operating with Closed Loop in the OFF position. Your pump and CGM will continue operating, but the app will not adjust dosing automatically.", comment: "Alert message for closed loop off informational modal. (1: app name)"), Bundle.main.bundleDisplayName))
+-        )
+-    }
++
+ 
+ }
+ 
+--- a/Loop/Loop/View Models/SimpleBolusViewModel.swift
++++ b/Loop/Loop/View Models/SimpleBolusViewModel.swift
+@@ -46,9 +46,9 @@
+     }
+ 
+     enum Alert: Int {
++        case deliveryUnconfirmed
+         case carbEntryPersistenceFailure
+         case manualGlucoseEntryPersistenceFailure
+-        case infoPopup
+     }
+     
+     @Published var activeAlert: Alert?
+@@ -407,6 +407,7 @@
+                 dosingDecision?.manualBolusRequested = bolusVolume
+             } catch {
+                 log.error("Unable to enact bolus: %{public}@", String(describing: error))
++                presentAlert(.deliveryUnconfirmed)
+                 return false
+             }
+         }
+--- a/Loop/LoopTests/ViewModels/SimpleBolusViewModelTests.swift
++++ b/Loop/LoopTests/ViewModels/SimpleBolusViewModelTests.swift
+@@ -54,6 +54,18 @@
+         XCTAssert(addedGlucose.isEmpty)
+     }
+     
++    private var failDelivery = false
++
++    func testUnconfirmedSimpleBolus() async {
++        let viewModel = SimpleBolusViewModel(delegate: self, displayMealEntry: false, displayGlucosePreference: displayGlucosePreference)
++        viewModel.authenticate = { _, completion in completion(.success) }
++        viewModel.enteredBolusString = "3"
++        failDelivery = true
++        let success = await viewModel.saveAndDeliver()
++        XCTAssertFalse(success)
++        XCTAssertEqual(viewModel.activeAlert, .deliveryUnconfirmed)
++    }
++
+     func testIssuingBolus() async {
+         let viewModel = SimpleBolusViewModel(delegate: self, displayMealEntry: false, displayGlucosePreference: displayGlucosePreference)
+         viewModel.authenticate = { (description, completion) in
+@@ -289,6 +301,7 @@
+ 
+ 
+     func enactBolus(units: Double, metadata: DoseMetadata, activationType: BolusActivationType) async throws {
++        if failDelivery { throw PumpManagerError.uncertainDelivery }
+         enactedBolus = (units: units, activationType: activationType)
+     }
+ 
