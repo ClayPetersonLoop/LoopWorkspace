@@ -1,0 +1,172 @@
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -1093,15 +1093,6 @@
+                 }
+             }
+             Section {
+-                Picker("Timer example", selection: $draft.pause) {
+-                    Text("Pump status").tag(0)
+-                    Text("Suspended").tag(1)
+-                    Text("Zero basal").tag(2)
+-                }
+-                Toggle("Low recovery example", isOn: $draft.previewLow)
+-                Text("Examples appear only on the mock dashboard. They do not change pump state, glucose or treatment.").font(.footnote)
+-            }
+-            Section {
+                 if draft != saved {
+                     Text("Not applied · \(draft.phase)").bold()
+                     Text("Preview DIA · \(draft.dia) → \(draft.finalDIA) at 72 h")
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -447,13 +447,33 @@
+         await updateDisplayState(forceStoreRemoteRecommendation: true)
+     }
+ 
++    private(set) var confirmedModel: (date: Date, dia: TimeInterval, scenario: ClayAgeLab.Scenario?, type: InsulinType?)?
++
+     func loop() async {
+         let loopBaseTime = now
+ 
+         logger.debug("Running Loop at %{public}@", String(describing: loopBaseTime))
+         NotificationCenter.default.post(name: .LoopRunning, object: self)
+ 
++        let scenario = ClayAgeLab.dashboard
++        let selectedType = deliveryDelegate?.pumpInsulinType
+         let outcome = await cycle.run(at: loopBaseTime)
++        if outcome.error == nil, outcome.output != nil, let model = outcome.input?.recommendationInsulinModel,
++           selectedType == deliveryDelegate?.pumpInsulinType {
++            let dia = model.effectDuration - model.delay
++            var applied: ClayAgeLab.Scenario?
++            #if targetEnvironment(simulator)
++            if selectedType == .lyumjev, scenario == ClayAgeLab.dashboard,
++               let devices = deliveryDelegate as? DeviceDataManager,
++               devices.pumpManager is TestingPumpManager, devices.cgmManager is TestingCGMManager,
++               let actual = (model as? AlgorithmInsulinModel)?.model as? LoopKit.ExponentialInsulinModel,
++               let expected = scenario.model, abs(expected.actionDuration - dia) < 0.001,
++               expected.peakActivityTime == actual.peakActivityTime {
++                applied = scenario
++            }
++            #endif
++            confirmedModel = (loopBaseTime, dia, applied, selectedType)
++        }
+ 
+         if outcome.enacted {
+             logger.default("loop() completed successfully.")
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
+@@ -243,6 +243,9 @@
+     private var clayClock: Timer?
+     private let claySummary = UILabel()
+ 
++    private var placement: (id: String, date: Date)?
++    private var placementQuery: Task<Void, Never>?
++
+     private func refreshClaySummary() {
+         let label = claySummary
+         guard tableView.tableHeaderView == nil || tableView.tableHeaderView === label else { return }
+@@ -255,30 +258,58 @@
+             let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
+             return "\(minutes / 60) h \(minutes % 60) min"
+         }
+-        if mock {
+-            let sample = ClayAgeLab.dashboard
+-            age = sample.hours
+-            lines.append("PREVIEW ONLY · Mock pod \(sample.hours) h")
+-            lines.append("\(sample.phase) · DIA \(sample.dia) → \(sample.finalDIA)")
+-            #if !targetEnvironment(simulator)
+-            lines.append("Sliding model inactive on phone")
+-            #endif
+-            if let start = sample.pauseStart {
+-                let kind = sample.pause == 1 ? "Suspended" : "Zero basal"
+-                lines.append("Example · \(kind) for \(elapsed(start))")
+-            }
+-            if sample.previewLow {
+-                lines.append("Sample low · 64 mg/dL · IOB 0.4 U · COB 6 g")
+-                lines.append("Recovery carbs · — g (layout only)")
+-            }
+-        } else if let pump = pump, pump.pluginIdentifier == "Omni" {
++        let fresh = loopManager.mostRecentPumpDataDate.map {
++            (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince($0))
++        } ?? false
++        if let pump, pump.pluginIdentifier == "Omni" {
+             if let pod = pump.rawState["podState"] as? [String: Any],
+-               let start = pod["activatedAt"] as? Date, start <= now {
+-                age = Int(now.timeIntervalSince(start) / 3600)
+-                lines.append("Pod age · \(elapsed(start)) since activation")
+-            } else {
+-                lines.append("Pod age unavailable")
+-            }
++               let lot = pod["lotNo"] as? UInt32, let sequence = pod["lotSeq"] as? UInt32 {
++                let id = "\(lot)-\(sequence)"
++                if placement?.id != id, placementQuery == nil {
++                    placement = nil
++                    placementQuery = Task { [weak self, doseStore] in
++                        let events = try? await doseStore?.getPumpEventValues(since: now.addingTimeInterval(-7 * 86400))
++                        let start = events?.filter {
++                            $0.componentReplacement?.componentIdentifier == id &&
++                            $0.componentReplacement?.primes.contains(where: { $0.target == .cannula }) == true
++                        }.map(\.date).max()
++                        if let start, start <= now { self?.placement = (id, start) }
++                        self?.placementQuery = nil
++                        if start != nil && self?.placement != nil { self?.refreshClaySummary() }
++                    }
++                }
++                if let placement, placement.id == id, placement.date <= now {
++                    age = Int(now.timeIntervalSince(placement.date) / 3600)
++                    lines.append(String(localized: "Pod · \(elapsed(placement.date))"))
++                }
++            }
++            if age == nil { lines.append(String(localized: "Pod age unavailable")) }
++        }
++        let selected = pump?.status.insulinType
++        let scenario = ClayAgeLab.dashboard
++        let last = loopManager.confirmedModel.flatMap {
++            fresh && (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince($0.date)) ? $0 : nil
++        }
++        var state = String(localized: "Off")
++        #if targetEnvironment(simulator)
++        if mock && scenario.enabled {
++            if selected != .lyumjev { state = String(localized: "Unavailable") }
++            else if scenario.hours < scenario.start { state = String(localized: "Waiting until 24 h") }
++            else if last?.scenario != scenario { state = String(localized: "Enabled · unconfirmed") }
++            else { state = scenario.hours >= 72 ? String(localized: "Active · final DIA") : String(localized: "Active · sliding") }
++            if selected == .lyumjev { lines.append(String(localized: "Projected final DIA · \(scenario.finalDIA)")) }
++            if let reminder = ClayAgeLab.reminder(at: scenario.hours) {
++                lines.append(String(localized: "Preview · \(reminder)"))
++            }
++        }
++        #endif
++        if selected == nil { state = String(localized: "Unavailable") }
++        let name = selected?.title ?? String(localized: "Model unavailable")
++        lines.append(String(localized: "\(name) · Sliding · \(state)"))
++        if let last, let type = last.type, last.dia.isFinite, last.dia > 0 {
++            lines.append(String(localized: "Last calculation · \(type.title) · DIA \(Int((last.dia / 60).rounded())) min"))
++        } else {
++            lines.append(String(localized: "Confirmed DIA unavailable"))
+         }
+         if let status = pump?.status {
+             if status.deliveryIsUncertain {
+@@ -293,16 +324,20 @@
+                 }
+             }
+         }
+-        if !mock && !lines.isEmpty {
++        if !fresh && !mock && !lines.isEmpty {
+             if let date = loopManager.mostRecentPumpDataDate, date <= now {
+                 lines.append("Last pump data · \(elapsed(date)) ago")
+             } else {
+                 lines.append("Pump data time unavailable")
+             }
+         }
+-        let hours = age ?? 0
++        // Keep the existing activation-based replacement warning even when prime history is missing.
++        let pod = pump?.rawState["podState"] as? [String: Any]
++        let activation = pump?.pluginIdentifier == "Omni" ? pod?["activatedAt"] as? Date : nil
++        let activationHours = activation.map { Int(max(0, now.timeIntervalSince($0)) / 3600) } ?? 0
++        let hours = max(age ?? 0, activationHours)
+         if let reminder = ClayAgeLab.reminder(at: hours) {
+-            lines.insert((mock ? "PREVIEW · " : "") + reminder, at: 0)
++            lines.insert((activationHours > (age ?? 0) ? String(localized: "Since activation · ") : "") + reminder, at: 0)
+         }
+         guard !lines.isEmpty else {
+             if tableView.tableHeaderView === label { tableView.tableHeaderView = nil }
