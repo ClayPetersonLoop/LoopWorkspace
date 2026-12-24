@@ -19,3 +19,5 @@ done
 shasum -a 256 -c Customizations/review-baseline.sha256
 git apply --check "Customizations/AcceleratedAge.patch"
 git apply "Customizations/AcceleratedAge.patch"
+git apply --check "Customizations/ModelStatus.patch"
+git apply "Customizations/ModelStatus.patch"
