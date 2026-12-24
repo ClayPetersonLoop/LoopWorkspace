@@ -1,0 +1,101 @@
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
+@@ -243,6 +243,83 @@
+     private var placement: (id: String, date: Date)?
+     private var placementQuery: Task<Void, Never>?
+ 
++    private struct BasalSpan {
++        let start: Date
++        let end: Date
++        let zero: Bool
++
++        // Walk backward only through touching intervals. Positive delivery and
++        // cancellation boundaries take precedence over overlapping zeros.
++        static func beginning(at start: Date, now: Date, history: [Self]) -> Date? {
++            guard start <= now else { return nil }
++            var cursor = start
++            let spans = history.filter { $0.start <= now && $0.end >= $0.start }
++            let boundary = spans.filter { !$0.zero }.map(\.end).max()
++            if let boundary, boundary > start { return nil }
++            for span in spans.sorted(by: { $0.end > $1.end }) where span.zero {
++                guard span.end >= cursor else { break }
++                cursor = min(cursor, span.start)
++            }
++            return max(cursor, boundary ?? cursor)
++        }
++    }
++
++    private var historyStamp: Date?
++    private var basalHistory: [DoseEntry] = []
++    private var historyTask: Task<Void, Never>?
++
++    private func refreshBasalHistory(_ stamp: Date) {
++        guard historyStamp != stamp else { return }
++        historyTask?.cancel()
++        historyStamp = stamp
++        basalHistory = []
++        historyTask = Task { [weak self, doseStore] in
++            let entries = try? await doseStore?.getNormalizedDoseEntries(start: stamp.addingTimeInterval(-7 * 86400))
++            guard !Task.isCancelled, let self else { return }
++            self.basalHistory = entries ?? []
++            self.refreshClaySummary()
++        }
++    }
++
++    private func zeroDeliveryText(_ status: PumpManagerStatus, now: Date) -> String? {
++        guard let stamp = loopManager.mostRecentPumpDataDate,
++              (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince(stamp)) else {
++            return String(localized: "Delivery status unavailable")
++        }
++        refreshBasalHistory(stamp)
++        let title: String
++        let start: Date
++        switch status.basalDeliveryState {
++        case .suspended(let date):
++            title = String(localized: "Suspended")
++            start = date
++        case .tempBasal(let dose) where dose.unitsPerHour == 0 && dose.endDate > now:
++            if dose.automatic == nil { return String(localized: "Zero basal · source unknown") }
++            title = dose.automatic == true ? String(localized: "Zero basal") : String(localized: "Manual zero basal")
++            start = dose.startDate
++        case .active(let date):
++            guard let scheduled = basalHistory.last(where: {
++                $0.type == .basal && $0.startDate <= now && $0.endDate > now && $0.unitsPerHour == 0
++            }) else { return nil }
++            title = String(localized: "Scheduled zero basal")
++            start = max(date, scheduled.startDate)
++        default: return nil
++        }
++        let spans = basalHistory.compactMap { dose -> BasalSpan? in
++            guard dose.type != .bolus, dose.startDate <= now else { return nil }
++            if dose.isMutable && dose.startDate < start { return nil }
++            let zero = dose.type != .resume && dose.endDate > dose.startDate &&
++                dose.unitsPerHour == 0 && (dose.deliveredUnits ?? 0) == 0
++            return BasalSpan(start: dose.startDate, end: dose.endDate, zero: zero)
++        }
++        guard let first = BasalSpan.beginning(at: start, now: now, history: spans) else {
++            return String(localized: "Delivery history inconsistent")
++        }
++        let minutes = Int(now.timeIntervalSince(first) / 60)
++        if minutes < 60 { return String(localized: "\(title) · \(minutes)m") }
++        return String(localized: "\(title) · \(minutes / 60)h \(minutes % 60)m")
++    }
++
+     private func refreshClaySummary() {
+         let label = claySummary
+         guard tableView.tableHeaderView == nil || tableView.tableHeaderView === label else { return }
+@@ -284,12 +361,8 @@
+             if status.deliveryIsUncertain {
+                 lines.append("Delivery uncertain · timer unavailable")
+             } else {
+-                switch status.basalDeliveryState {
+-                case .suspended(let start) where start <= now:
+-                    lines.append("Reported suspension · \(elapsed(start))")
+-                case .tempBasal(let dose) where dose.unitsPerHour == 0 && dose.startDate <= now && dose.endDate > now:
+-                    lines.append("Current zero basal · \(elapsed(dose.startDate))")
+-                default: break
++                if let timer = zeroDeliveryText(status, now: now) {
++                    lines.append(timer)
+                 }
+             }
+         }
