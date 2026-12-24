@@ -12,3 +12,6 @@ Reconstructed 49bf416 with all baseline checksums and patch verification. The pr
 
 ## 2026-12-24T16:09:08Z — Phase 3 — four changes integrated
 After power loss the retry bundle showed the same dependency graph error and zero tests executed. Combined 25d2e3f, b257477, 18184fd and 3e24e26 in order. Rebased Settings and status controller contexts to preserve both features. Sequential patch checks and combined Swift parse passed. Individual intermediate builds blocked by host issues. Combined Xcode build requested. Independent GitHub clone in progress. Next audit baseline and run checks.
+
+## 2026-12-24T16:48:00Z — Phase 4 — baseline audit
+Static preservation verified against 95b4613. No changes to existing baseline patch files, package pins, submodule pointers, algorithm constants, signing or bundle configuration. Damper, basal lock, manual and weekly profiles, persistence, histories and retrospective correction require app runtime checks. Existing meal UI intentionally changed. Combined age, placement and interval Swift checks passed on host. No simulator tests confirmed. Independent remote clone downloaded all submodules. Next complete checks and unsigned target validation.
