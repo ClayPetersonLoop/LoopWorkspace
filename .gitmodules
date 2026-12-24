@@ -1,9 +1,9 @@
 [submodule "Loop"]
 	path = Loop
-	url = https://github.com/culdeus/Loop.git
+	url = https://github.com/ClayPetersonLoop/Loop.git
 [submodule "LoopKit"]
 	path = LoopKit
-	url = https://github.com/culdeus/LoopKit.git
+	url = https://github.com/ClayPetersonLoop/LoopKit.git
 [submodule "CGMBLEKit"]
 	path = CGMBLEKit
 	url = https://github.com/LoopKit/CGMBLEKit.git
