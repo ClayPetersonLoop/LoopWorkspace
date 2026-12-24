@@ -17,7 +17,7 @@ At 72 h, Medium shifts the preset peak by 5 minutes and duration by 30 minutes. 
 Use a new folder to keep other builds intact. Run the following block once in Terminal. It stops on any failed step. The recursive clone fetches the pinned repositories. The first patch adds the three customizations. The second adds the simulator preview. No Build Select, patch downloader, or Xcode build hook is involved.
 
 ```bash
-git clone --branch clay-dev --recurse-submodules https://github.com/culdeus/LoopWorkspace.git Loop-Clay &&
+git clone --branch clay-dev --recurse-submodules https://github.com/ClayPetersonLoop/LoopWorkspace.git Loop-Clay &&
 cd Loop-Clay &&
 git apply --check Customizations/Loop.patch &&
 git apply Customizations/Loop.patch &&
