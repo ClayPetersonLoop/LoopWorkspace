@@ -21,3 +21,6 @@ Combined simulator build found invalid modifier placement in BolusEntryView. Gro
 
 ## 2026-12-24T18:48:54Z — Phases 6 and 7, source reproduced, build blocked
 Candidate a7af134bcd2e0baac45f8b3fba0732a1b6b4e046 reproduced in an independent checkout from GitHub using committed submodule objects from the separate remote clone. All 62 baseline checksums and all ten integrated files matched. Default simulator manager flag is enabled. Age controls require Debug simulator. Additional host checks passed 3 schedule, 5 lock predicate and 4 damper cases. No app runtime tests confirmed. Xcode rebuild cancelled. CLI simulator and unsigned device builds both exited 66 before compilation with invalid CoreSimulator connection and workspace detection failure. Reviewing recovery options. Do not install.
+
+## 2026-12-24T19:02:38Z — Handoff checkpoint
+Source a7af134, exact workspace and test instructions in BURNER-HANDOFF.md. Simulator retry reached Swift package resolution outside the sandbox. Original review sources restored. No phone deployment. Classification remains BLOCKED — BUILD FAILURE pending verification.
