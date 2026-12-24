@@ -15,3 +15,6 @@ After power loss the retry bundle showed the same dependency graph error and zer
 
 ## 2026-12-24T16:48:00Z — Phase 4 — baseline audit
 Static preservation verified against 95b4613. No changes to existing baseline patch files, package pins, submodule pointers, algorithm constants, signing or bundle configuration. Damper, basal lock, manual and weekly profiles, persistence, histories and retrospective correction require app runtime checks. Existing meal UI intentionally changed. Combined age, placement and interval Swift checks passed on host. No simulator tests confirmed. Independent remote clone downloaded all submodules. Next complete checks and unsigned target validation.
+
+## 2026-12-24T16:52:17Z — Fix PR 7 notice layout and record phase 5 checks
+Combined simulator build found invalid modifier placement in BolusEntryView. Grouped the two inline branches, preserving warnings and transitions. Rebuild requested. On macOS all 3 synthetic Swift scripts passed, including 11 interval cases. Simulator tests 0 executed, 0 passed, 0 failed, 0 skipped and 5 blocked by dependency graph failure. No screenshots. Clean recursive GitHub clone of 3e24e26 verified 62 checksums and matched all 10 staged files before this fix. Recheck final revision next.
