@@ -1,0 +1,21 @@
+name: Unsigned Loop simulator
+on:
+  push:
+    branches: [Clay-Testing, Clay-Display]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Select newest stable Xcode
+        run: |
+          export DEVELOPER_DIR="$(python3 -c 'import glob,re; print(max([p for p in glob.glob("/Applications/Xcode_*.app") if "beta" not in p.lower()], key=lambda p: tuple(map(int,re.findall(r"[0-9]+",p)))))')/Contents/Developer"
+          xcodebuild -version
+          bash Customizations/build-candidate.sh

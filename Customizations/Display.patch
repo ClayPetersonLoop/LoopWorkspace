@@ -1,0 +1,583 @@
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
+@@ -240,8 +240,192 @@
+ 
+     private var appearedOnce = false
+     
++    private var clayClock: Timer?
++    private let claySummary = UILabel()
++
++    private var placement: (id: String, date: Date)?
++    private var placementQuery: Task<Void, Never>?
++
++    private struct BasalSpan {
++        let start: Date
++        let end: Date
++        let zero: Bool
++
++        // Walk backward only through touching intervals. Positive delivery and
++        // cancellation boundaries take precedence over overlapping zeros.
++        static func beginning(at start: Date, now: Date, history: [Self]) -> Date? {
++            guard start <= now else { return nil }
++            var cursor = start
++            let spans = history.filter { $0.start <= now && $0.end >= $0.start }
++            let boundary = spans.filter { !$0.zero }.map(\.end).max()
++            if let boundary, boundary > start { return nil }
++            for span in spans.sorted(by: { $0.end > $1.end }) where span.zero {
++                guard span.end >= cursor else { break }
++                cursor = min(cursor, span.start)
++            }
++            return max(cursor, boundary ?? cursor)
++        }
++    }
++
++    private var historyStamp: Date?
++    private var basalHistory: [DoseEntry] = []
++    private var historyTask: Task<Void, Never>?
++
++    private func refreshBasalHistory(_ stamp: Date) {
++        guard historyStamp != stamp else { return }
++        historyTask?.cancel()
++        historyStamp = stamp
++        basalHistory = []
++        historyTask = Task { [weak self, doseStore] in
++            let entries = try? await doseStore?.getNormalizedDoseEntries(start: stamp.addingTimeInterval(-7 * 86400))
++            guard !Task.isCancelled, let self else { return }
++            if ClayTrace.enabled { ClayTrace.record("history", ["available":String(entries != nil), "count":String(entries?.count ?? 0)]) }
++            self.basalHistory = entries ?? []
++            self.refreshClaySummary()
++        }
++    }
++
++    private func zeroDeliveryText(_ status: PumpManagerStatus, now: Date) -> String? {
++        guard let stamp = loopManager.mostRecentPumpDataDate,
++              (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince(stamp)) else {
++            return String(localized: "Delivery status unavailable")
++        }
++        refreshBasalHistory(stamp)
++        let title: String
++        let start: Date
++        switch status.basalDeliveryState {
++        case .suspended(let date):
++            title = String(localized: "Suspended")
++            start = date
++        case .tempBasal(let dose) where dose.unitsPerHour == 0 && dose.endDate > now:
++            if dose.automatic == nil { return String(localized: "Zero basal · source unknown") }
++            title = dose.automatic == true ? String(localized: "Zero basal") : String(localized: "Manual zero basal")
++            start = dose.startDate
++        case .active(let date):
++            guard let scheduled = basalHistory.last(where: {
++                $0.type == .basal && $0.startDate <= now && $0.endDate > now && $0.unitsPerHour == 0
++            }) else { return nil }
++            title = String(localized: "Scheduled zero basal")
++            start = max(date, scheduled.startDate)
++        default: return nil
++        }
++        let spans = basalHistory.compactMap { dose -> BasalSpan? in
++            guard dose.type != .bolus, dose.startDate <= now else { return nil }
++            if dose.isMutable && dose.startDate < start { return nil }
++            let zero = dose.type != .resume && dose.endDate > dose.startDate &&
++                dose.unitsPerHour == 0 && (dose.deliveredUnits ?? 0) == 0
++            return BasalSpan(start: dose.startDate, end: dose.endDate, zero: zero)
++        }
++        guard let first = BasalSpan.beginning(at: start, now: now, history: spans) else {
++            return String(localized: "Delivery history inconsistent")
++        }
++        let minutes = Int(now.timeIntervalSince(first) / 60)
++        if minutes < 60 { return String(localized: "\(title) · \(minutes)m") }
++        return String(localized: "\(title) · \(minutes / 60)h \(minutes % 60)m")
++    }
++
++    private func refreshClaySummary() {
++        let label = claySummary
++        guard tableView.tableHeaderView == nil || tableView.tableHeaderView === label else { return }
++        let pump = deviceManager.pumpManager
++        let mock = pump is TestingPumpManager && deviceManager.cgmManager is TestingCGMManager
++        let now = Date()
++        var lines = [String]()
++        var age: Int?
++        func elapsed(_ date: Date) -> String {
++            let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
++            return "\(minutes / 60) h \(minutes % 60) min"
++        }
++        let fresh = loopManager.mostRecentPumpDataDate.map {
++            (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince($0))
++        } ?? false
++        if let pump, pump.pluginIdentifier == "Omni" {
++            if let pod = pump.rawState["podState"] as? [String: Any],
++               let lot = pod["lotNo"] as? UInt32, let sequence = pod["lotSeq"] as? UInt32 {
++                let id = "\(lot)-\(sequence)"
++                if placement?.id != id, placementQuery == nil {
++                    placement = nil
++                    placementQuery = Task { [weak self, doseStore] in
++                        let events = try? await doseStore?.getPumpEventValues(since: now.addingTimeInterval(-7 * 86400))
++                        let start = events?.filter {
++                            $0.componentReplacement?.componentIdentifier == id &&
++                            $0.componentReplacement?.primes.contains(where: { $0.target == .cannula }) == true
++                        }.map(\.date).max()
++                        if let start, start <= now { self?.placement = (id, start) }
++                        self?.placementQuery = nil
++                        if start != nil && self?.placement != nil { self?.refreshClaySummary() }
++                    }
++                }
++                if let placement, placement.id == id, placement.date <= now {
++                    age = Int(now.timeIntervalSince(placement.date) / 3600)
++                    lines.append(String(localized: "Pod · \(elapsed(placement.date))"))
++                }
++            }
++            if age == nil { lines.append(String(localized: "Pod age unavailable")) }
++        }
++        let selected = pump?.status.insulinType
++        let last = loopManager.confirmedModel.flatMap {
++            fresh && (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince($0.date)) ? $0 : nil
++        }
++        if let last, let type = last.type, last.dia.isFinite, last.dia > 0 {
++            lines.append(String(localized: "Last calculation · \(type.title) · DIA \(Int((last.dia / 60).rounded())) min"))
++        } else {
++            lines.append(String(localized: "Confirmed DIA unavailable"))
++        }
++        if let status = pump?.status {
++            if status.deliveryIsUncertain {
++                lines.append("Delivery uncertain · timer unavailable")
++            } else {
++                if let timer = zeroDeliveryText(status, now: now) {
++                    lines.append(timer)
++                }
++            }
++        }
++        if !fresh && !mock && !lines.isEmpty {
++            if let date = loopManager.mostRecentPumpDataDate, date <= now {
++                lines.append("Last pump data · \(elapsed(date)) ago")
++            } else {
++                lines.append("Pump data time unavailable")
++            }
++        }
++        // Keep the existing activation-based replacement warning even when prime history is missing.
++        let pod = pump?.rawState["podState"] as? [String: Any]
++        let activation = pump?.pluginIdentifier == "Omni" ? pod?["activatedAt"] as? Date : nil
++        let activationHours = activation.map { Int(max(0, now.timeIntervalSince($0)) / 3600) } ?? 0
++        let hours = max(age ?? 0, activationHours)
++        if hours >= 60 {
++            lines.insert(hours >= 72 ? "Pod age ≥ 72 h" : "Pod age ≥ 60 h", at: 0)
++        }
++        guard !lines.isEmpty else {
++            if tableView.tableHeaderView === label { tableView.tableHeaderView = nil }
++            return
++        }
++        let width = max(1, tableView.bounds.width)
++        let message = lines.joined(separator: "\n")
++        if ClayTrace.enabled && (label.text != message || tableView.tableHeaderView !== label) {
++            ClayTrace.record("dashboard", ["text": message, "fresh": String(fresh), "mock": String(mock),
++                "historyCount": String(basalHistory.count), "pumpStamp": loopManager.mostRecentPumpDataDate.map { String($0.timeIntervalSince1970) } ?? "none"])
++        }
++        let font = UIFont.preferredFont(forTextStyle: hours >= 72 ? .headline : .subheadline)
++        if tableView.tableHeaderView === label && label.text == message && label.bounds.width == width && label.font == font { return }
++        label.text = message
++        label.numberOfLines = 0
++        label.font = font
++        label.textAlignment = .center
++        label.textColor = hours >= 72 ? .white : (hours >= 60 ? .black : .label)
++        label.backgroundColor = hours >= 72 ? UIColor(red: 0.68, green: 0.06, blue: 0.12, alpha: 1) : (hours >= 60 ? .systemYellow : .secondarySystemBackground)
++        let height = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
++        label.frame = CGRect(x: 0, y: 0, width: width, height: ceil(height) + (hours >= 72 ? 24 : 12))
++        tableView.tableHeaderView = label
++    }
++
+     override func viewWillAppear(_ animated: Bool) {
+         super.viewWillAppear(animated)
++        refreshClaySummary()
++        clayClock?.invalidate()
++        clayClock = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
++            Task { @MainActor [weak self] in self?.refreshClaySummary() }
++        }
+ 
+         navigationController?.setNavigationBarHidden(true, animated: animated)
+         navigationController?.setToolbarHidden(true, animated: animated)
+@@ -284,6 +468,8 @@
+ 
+     override func viewWillDisappear(_ animated: Bool) {
+         super.viewWillDisappear(animated)
++        clayClock?.invalidate()
++        clayClock = nil
+ 
+         onscreen = false
+ 
+@@ -550,6 +736,7 @@
+             return
+         }
+         
++        refreshClaySummary()
+         // This should be kept up to date immediately
+         hudView?.loopCompletionHUD.lastLoopCompleted = loopManager.lastLoopCompleted
+         hudView?.loopCompletionHUD.deviceIssue = deviceIssue
+--- a/Loop/Loop/Views/BolusEntryView.swift
++++ b/Loop/Loop/Views/BolusEntryView.swift
+@@ -330,10 +330,19 @@
+ 
+     private var actionArea: some View {
+         VStack(spacing: 0) {
+-            if viewModel.isNoticeVisible {
+-                warning(for: viewModel.activeNotice!)
+-                    .padding([.top, .horizontal])
+-                    .transition(AnyTransition.opacity.combined(with: .move(edge: .bottom)))
++            if viewModel.isNoticeVisible, let notice = viewModel.activeNotice {
++                Group {
++                    if notice == .predictedGlucoseInRange {
++                        Text("Predicted glucose in range · No bolus recommended")
++                            .font(.footnote)
++                            .foregroundColor(.secondary)
++                    } else {
++                        warning(for: notice)
++                    }
++                }
++                .padding([.top, .horizontal])
++                .transition(.identity)
++                .onAppear { ClayTrace.record("mealNotice", ["kind": String(describing: notice).prefix(while: { $0 != "(" }).description]) }
+             }
+ 
+             if viewModel.isManualGlucosePromptVisible {
+@@ -351,7 +360,7 @@
+         case .predictedGlucoseBelowSuspendThreshold(suspendThreshold: let suspendThreshold):
+             let suspendThresholdString = displayGlucosePreference.format(suspendThreshold)
+             return WarningView(
+-                title: Text("No Bolus Recommended", comment: "Title for bolus screen notice when no bolus is recommended"),
++                title: Text("Glucose safety limit", comment: "Low prediction warning"),
+                 caption: Text("Your glucose is below or predicted to go below your glucose safety limit, \(suspendThresholdString).", comment: "Caption for bolus screen notice when no bolus is recommended due to prediction dropping below glucose safety limit")
+             )
+         case .staleGlucoseData:
+@@ -372,7 +381,7 @@
+             )
+         case .predictedGlucoseInRange, .glucoseBelowTarget:
+             return WarningView(
+-                title: Text("No Bolus Recommended", comment: "Title for bolus screen notice when no bolus is recommended"),
++                title: Text("Predicted glucose below target", comment: "Below target warning"),
+                 caption: Text("Based on your predicted glucose, no bolus is recommended.", comment: "Caption for bolus screen notice when no bolus is recommended for the predicted glucose")
+             )
+         }
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -13,6 +13,7 @@
+ import SwiftUI
+ import LoopUI
+ import UIKit
++import UniformTypeIdentifiers
+ 
+ struct SettingsView: View {
+     @EnvironmentObject private var displayGlucosePreference: DisplayGlucosePreference
+@@ -700,6 +701,7 @@
+     
+     private var supportSection: some View {
+         Section(header: SectionHeader(label: NSLocalizedString("Support", comment: "The title of the support section in settings"))) {
++            NavigationLink("Feature diagnostics") { ClayTracePanel() }
+             ForEach(pluginMenuItems.filter( { $0.section == .support })) {
+                 $0.view
+             }
+@@ -969,3 +971,170 @@
+         }
+     }
+ }
++
++
++// Read-only observations. An accepted request is not proof of delivery.
++@MainActor
++enum ClayTrace {
++    static let lane = "Clay-Display"
++    static let session = UUID().uuidString
++    static let key = "ClayTrace.enabled.v1"
++    static var enabled: Bool { UserDefaults.standard.bool(forKey: key) }
++    static let queue = DispatchQueue(label: "loop.feature.trace", qos: .utility)
++    nonisolated static func location() throws -> URL {
++        let fm = FileManager.default
++        var dir = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
++            .appendingPathComponent("ClayDiagnostics", isDirectory: true)
++        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
++        var values = URLResourceValues()
++        values.isExcludedFromBackup = true
++        try dir.setResourceValues(values)
++        return dir
++    }
++
++    static func record(_ event: String, _ values: [String: String] = [:]) {
++        guard enabled else { return }
++        var row = values
++        row["event"] = event
++        row["lane"] = lane
++        row["launch"] = session
++        row["unixSeconds"] = String(Date().timeIntervalSince1970)
++        let sample = row
++        queue.async {
++            do {
++                let dir = try location()
++                let url = dir.appendingPathComponent("current.jsonl")
++                let old = dir.appendingPathComponent("previous.jsonl")
++                var data = try JSONEncoder().encode(sample)
++                data.append(10)
++                let fm = FileManager.default
++                if fm.fileExists(atPath: url.path),
++                   (try url.resourceValues(forKeys: [.fileSizeKey])).fileSize ?? 0 >= 1048576 {
++                    if fm.fileExists(atPath: old.path) { try fm.removeItem(at: old) }
++                    try fm.moveItem(at: url, to: old)
++                }
++                if !fm.fileExists(atPath: url.path) {
++                    try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
++                } else {
++                    let handle = try FileHandle(forWritingTo: url)
++                    defer { try? handle.close() }
++                    try handle.seekToEnd()
++                    try handle.write(contentsOf: data)
++                }
++            } catch {
++                UserDefaults.standard.set(true, forKey: "ClayTrace.writeError")
++            }
++        }
++    }
++
++    static func files(clear: Bool) async throws -> Data {
++        try await withCheckedThrowingContinuation { continuation in
++            queue.async {
++                do {
++                    let dir = try location()
++                    var rows = [[String:String]]()
++                    for name in ["previous.jsonl", "current.jsonl"] {
++                        let file = dir.appendingPathComponent(name)
++                        guard FileManager.default.fileExists(atPath: file.path) else { continue }
++                        if clear { try FileManager.default.removeItem(at: file); continue }
++                        for line in try Data(contentsOf: file).split(separator: 10) {
++                            if let row = try? JSONDecoder().decode([String:String].self, from: Data(line)) {
++                                rows.append(row)
++                            } else { rows.append(["event":"unreadableRow"]) }
++                        }
++                    }
++                    let encoder = JSONEncoder()
++                    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
++                    continuation.resume(returning: try encoder.encode(rows))
++                } catch { continuation.resume(throwing: error) }
++            }
++        }
++    }
++
++    static func pump(_ status: PumpManagerStatus, event: String) {
++        var fields = ["uncertain":String(status.deliveryIsUncertain)]
++        switch status.basalDeliveryState {
++        case .tempBasal(let dose):
++            fields["state"] = "temp"
++            fields["unitsPerHour"] = String(dose.unitsPerHour)
++            fields["start"] = String(dose.startDate.timeIntervalSince1970)
++            fields["end"] = String(dose.endDate.timeIntervalSince1970)
++            fields["automatic"] = dose.automatic.map { String($0) } ?? "unknown"
++        case .active(let date):
++            fields["state"] = "active"
++            fields["start"] = String(date.timeIntervalSince1970)
++        case .suspended(let date):
++            fields["state"] = "suspended"
++            fields["start"] = String(date.timeIntervalSince1970)
++        default: fields["state"] = "unknown"
++        }
++        record(event, fields)
++    }
++}
++
++private struct ClayDocument: FileDocument {
++    static var readableContentTypes: [UTType] { [.json] }
++    let data: Data
++    init(_ data: Data) { self.data = data }
++    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
++    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
++        FileWrapper(regularFileWithContents: data)
++    }
++}
++
++private struct ClayTracePanel: View {
++    @AppStorage("ClayTrace.enabled.v1") private var recording = false
++    @AppStorage("ClayTrace.writeError") private var writeError = false
++    @State private var document: ClayDocument?
++    @State private var exporting = false
++    @State private var clearing = false
++    @State private var message = ""
++    var body: some View {
++        Form {
++            Section {
++                Text(ClayTrace.lane)
++                Toggle("Record feature and basal events", isOn: $recording)
++                    .onChange(of: recording) { value in
++                        if value { ClayTrace.record("recordingEnabled") }
++                    }
++                Text("Includes sensitive treatment data. Stored on this device in two rotating files, about 2 MB total. Turn off to pause. Export only to a trusted location. No automatic upload.")
++                if writeError { Text("Some events could not be recorded.").foregroundColor(.red) }
++            }
++            Section {
++                Button("Export feature log") {
++                    ClayTrace.record("export", ["revision": BuildDetails.default.workspaceGitRevision ?? BuildDetails.default.gitRevision ?? "unknown"])
++                    Task {
++                        do {
++                            let data = try await ClayTrace.files(clear: false)
++                            document = ClayDocument(data)
++                            exporting = true
++                        } catch { message = "Could not read feature log." }
++                    }
++                }
++                Button("Clear local feature log", role: .destructive) { clearing = true }
++                if !message.isEmpty { Text(message) }
++                Text("For dosing decisions, also export Critical Event Logs in Support. Request success does not confirm delivery.")
++            }
++        }
++        .navigationTitle("Feature diagnostics")
++        .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "Loop-features-\(Int(Date().timeIntervalSince1970))") { result in
++            document = nil
++            switch result {
++            case .success: message = "Export complete."
++            case .failure: message = "Export did not complete."
++            }
++        }
++        .confirmationDialog("Stop recording and delete local feature logs?", isPresented: $clearing) {
++            Button("Delete logs", role: .destructive) {
++                recording = false
++                Task {
++                    do {
++                        _ = try await ClayTrace.files(clear: true)
++                        writeError = false
++                        message = "Local logs cleared."
++                    } catch { message = "Could not clear logs." }
++                }
++            }
++        }
++    }
++}
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -435,14 +435,40 @@
+         await updateDisplayState(forceStoreRemoteRecommendation: true)
+     }
+ 
++    private(set) var confirmedModel: (date: Date, dia: TimeInterval, type: InsulinType?)?
++
+     func loop() async {
+         let loopBaseTime = now
+ 
+         logger.debug("Running Loop at %{public}@", String(describing: loopBaseTime))
+         NotificationCenter.default.post(name: .LoopRunning, object: self)
+ 
++        let selectedType = deliveryDelegate?.pumpInsulinType
+         let outcome = await cycle.run(at: loopBaseTime)
+-
++        if outcome.error == nil, outcome.output != nil, let model = outcome.input?.recommendationInsulinModel,
++           selectedType == deliveryDelegate?.pumpInsulinType {
++            confirmedModel = (loopBaseTime, model.effectDuration - model.delay, selectedType)
++        }
++
++        if ClayTrace.enabled {
++            var fields = [String:String]()
++            fields["cycleStart"] = String(loopBaseTime.timeIntervalSince1970)
++            fields["error"] = String(outcome.error != nil)
++            fields["enacted"] = String(outcome.enacted)
++            fields["output"] = String(outcome.output != nil)
++            fields["basalLockEnabled"] = String(Preferences.shared.isBasalLockEnabled)
++            fields["damperEnabled"] = String(UserDefaults.standard.bool(forKey: "com.loopkit.algorithmExperiments.negativeInsulinDamperEnabled"))
++            if let rec = outcome.output?.recommendation?.automatic?.basalAdjustment.loopKit {
++                fields["recommendedUph"] = String(rec.unitsPerHour)
++                fields["recommendedSeconds"] = String(rec.duration)
++            }
++            if let value = confirmedModel, value.date == loopBaseTime {
++                fields["diaSeconds"] = String(value.dia)
++                fields["insulin"] = value.type?.title ?? "unknown"
++            }
++            ClayTrace.record("cycle", fields)
++            (deliveryDelegate as? DeviceDataManager)?.recordClayState()
++        }
+         if outcome.enacted {
+             logger.default("loop() completed successfully.")
+             lastLoopCompleted = now
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -1102,6 +1102,7 @@
+         Task { @MainActor in
+             log.default("PumpManager:%{public}@ did update status: %{public}@", String(describing: type(of: pumpManager)), String(describing: status))
+ 
++            if ClayTrace.enabled { ClayTrace.pump(status, event: "pumpUpdate") }
+             doseStore.device = status.device
+ 
+             if status.device.model != oldStatus.device.model {
+@@ -1995,9 +1996,37 @@
+     func send(bolus: Double?, tempBasal: TempBasalRecommendation?, decisionId: UUID?, to pumpManager: PumpManager) async throws {
+         log.default("Enacting dose: %{public}@", String(describing: (bolus, tempBasal)))
+         
++        let traceID = ClayTrace.enabled && tempBasal != nil ? UUID().uuidString : nil
++        if let id = traceID, let temp = tempBasal {
++            ClayTrace.record("basalRequest", ["id": id, "unitsPerHour": String(temp.unitsPerHour),
++                "durationSeconds": String(temp.duration), "combinedWithBolus": String(bolus != nil)])
++        }
++        var returned = false
++        defer {
++            if let id = traceID {
++                ClayTrace.record("commandResult", ["id": id, "result": returned ? "returned" : "threw_or_cancelled"])
++            }
++        }
+         try await doseEnactor.enact(bolus: bolus, tempBasal: tempBasal, with: pumpManager) { activationType in
+             await self.newDoseId(for: DoseMetadata(origin: .automatic, device: .phone, decisionId: decisionId, activationType: activationType))
+         }
++        returned = true
++    }
++
++    func recordClayState() {
++        guard ClayTrace.enabled else { return }
++        let schedule = settingsManager.settings.basalRateSchedule?.value(at: Date())
++        var fields = [String:String]()
++        fields["scheduleUph"] = schedule.map { String($0) } ?? "unavailable"
++        fields["automaticActive"] = String(isAutomaticDosingActive)
++        fields["manualTemp"] = String(isManualTempBasalRunning)
++        fields["mockPump"] = String(pumpManager is TestingPumpManager)
++        fields["mockCGM"] = String(cgmManager is TestingCGMManager)
++        fields["scheduledSwitches"] = String(scheduledProfileSwitches.count)
++        let active = activeTherapyProfileName
++        fields["profileIndex"] = therapyProfiles.firstIndex { $0.name == active }.map { String($0) } ?? "unknown"
++        ClayTrace.record("configuration", fields)
++        if let status = pumpManager?.status { ClayTrace.pump(status, event: "cyclePumpStatus") }
+     }
+ 
+     var isAutomaticDosingActive: Bool {
+--- a/Loop/Loop/Views/SimpleBolusView.swift
++++ b/Loop/Loop/Views/SimpleBolusView.swift
+@@ -83,24 +83,10 @@
+     private var infoSection: some View {
+         HStack {
+             Image("Open Loop")
+-            Text("When out of Closed Loop mode, the app uses a simplified bolus calculator like a typical pump.")
++            Text("Closed Loop is off. Your pump and CGM continue to operate. Loop uses a simplified bolus calculator and won’t adjust dosing automatically.")
+                 .font(.footnote)
+                 .foregroundColor(.secondary)
+-            infoButton
+-        }
+-    }
+-    
+-    private var infoButton: some View {
+-        Button(
+-            action: {
+-                self.viewModel.activeAlert = .infoPopup
+-            },
+-            label: {
+-                Image(systemName: "info.circle")
+-                    .font(.system(size: 25))
+-                    .foregroundColor(.accentColor)
+-            }
+-        )
++        }
+     }
+     
+     private var summarySection: some View {
+@@ -242,6 +228,7 @@
+         VStack(spacing: 0) {
+             if viewModel.isNoticeVisible {
+                 warning(for: viewModel.activeNotice!)
++                    .onAppear { ClayTrace.record("simpleNotice") }
+                     .padding([.top, .horizontal])
+                     .transition(AnyTransition.opacity.combined(with: .move(edge: .bottom)))
+             }
+@@ -308,7 +295,7 @@
+             if viewModel.bolusRecommended {
+                 title = Text("Low Glucose", comment: "Title for bolus screen warning when glucose is below suspend threshold, but a bolus is recommended")
+             } else {
+-                title = Text("No Bolus Recommended", comment: "Title for bolus screen warning when glucose is below suspend threshold, and a bolus is not recommended")
++                title = Text("Glucose Safety Limit · No Bolus Recommended", comment: "Title for bolus screen warning when glucose is below suspend threshold, and a bolus is not recommended")
+             }
+             let suspendThresholdString = formatGlucose(viewModel.suspendThreshold!)
+             return WarningView(
