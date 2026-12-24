@@ -18,3 +18,6 @@ Static preservation verified against 95b4613. No changes to existing baseline pa
 
 ## 2026-12-24T16:52:17Z — Fix PR 7 notice layout and record phase 5 checks
 Combined simulator build found invalid modifier placement in BolusEntryView. Grouped the two inline branches, preserving warnings and transitions. Rebuild requested. On macOS all 3 synthetic Swift scripts passed, including 11 interval cases. Simulator tests 0 executed, 0 passed, 0 failed, 0 skipped and 5 blocked by dependency graph failure. No screenshots. Clean recursive GitHub clone of 3e24e26 verified 62 checksums and matched all 10 staged files before this fix. Recheck final revision next.
+
+## 2026-12-24T18:48:54Z — Phases 6 and 7, source reproduced, build blocked
+Candidate a7af134bcd2e0baac45f8b3fba0732a1b6b4e046 reproduced in an independent checkout from GitHub using committed submodule objects from the separate remote clone. All 62 baseline checksums and all ten integrated files matched. Default simulator manager flag is enabled. Age controls require Debug simulator. Additional host checks passed 3 schedule, 5 lock predicate and 4 damper cases. No app runtime tests confirmed. Xcode rebuild cancelled. CLI simulator and unsigned device builds both exited 66 before compilation with invalid CoreSimulator connection and workspace detection failure. Reviewing recovery options. Do not install.
