@@ -9,7 +9,7 @@ Open `/private/tmp/Loop-Burner-Candidate/LoopWorkspace.xcworkspace`. The customi
 The prepared directory is temporary. For a durable copy, run these commands from a directory with no existing Loop-Burner-Candidate folder.
 
 ```bash
-git clone --branch integration/burner-dec24 --recurse-submodules https://github.com/culdeus/LoopWorkspace.git Loop-Burner-Candidate
+git clone --branch integration/burner-dec24 --recurse-submodules https://github.com/ClayPetersonLoop/LoopWorkspace.git Loop-Burner-Candidate
 cd Loop-Burner-Candidate
 git rev-parse HEAD
 git submodule status --recursive
