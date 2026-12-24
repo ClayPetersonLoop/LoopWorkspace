@@ -17,3 +17,5 @@ for name in Loop ModelPreview LyumjevAgeLab PodDashboard ReviewSource ReviewCata
     git apply "$patch"
 done
 shasum -a 256 -c Customizations/review-baseline.sha256
+git apply --check "Customizations/ModelStatus.patch"
+git apply "Customizations/ModelStatus.patch"
