@@ -1,6 +1,6 @@
 --- a/Loop/Loop/View Controllers/StatusTableViewController.swift
 +++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
-@@ -240,8 +240,192 @@
+@@ -240,8 +240,205 @@
  
      private var appearedOnce = false
      
@@ -95,6 +95,10 @@
 +        let mock = pump is TestingPumpManager && deviceManager.cgmManager is TestingCGMManager
 +        let now = Date()
 +        var lines = [String]()
++        let prefs = UserDefaults.standard
++        let showPod = (prefs.object(forKey: "ClayDisplay.showPod") as? Bool) ?? true
++        let showDIA = (prefs.object(forKey: "ClayDisplay.showDIA") as? Bool) ?? true
++        let showTimer = (prefs.object(forKey: "ClayDisplay.showTimer") as? Bool) ?? true
 +        var age: Int?
 +        func elapsed(_ date: Date) -> String {
 +            let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
@@ -122,30 +126,39 @@
 +                }
 +                if let placement, placement.id == id, placement.date <= now {
 +                    age = Int(now.timeIntervalSince(placement.date) / 3600)
-+                    lines.append(String(localized: "Pod · \(elapsed(placement.date))"))
++                    if showPod { lines.append(String(localized: "Pod · \(elapsed(placement.date))")) }
 +                }
 +            }
-+            if age == nil { lines.append(String(localized: "Pod age unavailable")) }
++            if showPod && age == nil { lines.append(String(localized: "Pod age unavailable")) }
 +        }
-+        let selected = pump?.status.insulinType
 +        let last = loopManager.confirmedModel.flatMap {
 +            fresh && (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince($0.date)) ? $0 : nil
 +        }
-+        if let last, let type = last.type, last.dia.isFinite, last.dia > 0 {
++        if showDIA,
++           let last, let type = last.type, last.dia.isFinite, last.dia > 0 {
 +            lines.append(String(localized: "Last calculation · \(type.title) · DIA \(Int((last.dia / 60).rounded())) min"))
-+        } else {
++        } else if showDIA {
 +            lines.append(String(localized: "Confirmed DIA unavailable"))
 +        }
 +        if let status = pump?.status {
 +            if status.deliveryIsUncertain {
 +                lines.append("Delivery uncertain · timer unavailable")
 +            } else {
-+                if let timer = zeroDeliveryText(status, now: now) {
++                if showTimer,
++                   let timer = zeroDeliveryText(status, now: now) {
 +                    lines.append(timer)
 +                }
 +            }
 +        }
-+        if !fresh && !mock && !lines.isEmpty {
++        if prefs.bool(forKey: "ClayDisplay.forecastTiming"), fresh,
++           !deviceManager.isGlucoseValueStale, pump?.status.deliveryIsUncertain == false,
++           let minimum = loopManager.clayForecastMinimum,
++           (0...LoopCoreConstants.inputDataRecencyInterval).contains(now.timeIntervalSince(minimum.cycle)),
++           minimum.date > now {
++            let time = DateFormatter.localizedString(from: minimum.date, dateStyle: .none, timeStyle: .short)
++            lines.append("Last cycle · forecast minimum at \(time)")
++        }
++        if !fresh && !mock {
 +            if let date = loopManager.mostRecentPumpDataDate, date <= now {
 +                lines.append("Last pump data · \(elapsed(date)) ago")
 +            } else {
@@ -193,7 +206,7 @@
  
          navigationController?.setNavigationBarHidden(true, animated: animated)
          navigationController?.setToolbarHidden(true, animated: animated)
-@@ -284,6 +468,8 @@
+@@ -284,6 +481,8 @@
  
      override func viewWillDisappear(_ animated: Bool) {
          super.viewWillDisappear(animated)
@@ -202,7 +215,7 @@
  
          onscreen = false
  
-@@ -550,6 +736,7 @@
+@@ -550,6 +749,7 @@
              return
          }
          
@@ -212,7 +225,32 @@
          hudView?.loopCompletionHUD.deviceIssue = deviceIssue
 --- a/Loop/Loop/Views/BolusEntryView.swift
 +++ b/Loop/Loop/Views/BolusEntryView.swift
-@@ -330,10 +330,19 @@
+@@ -20,6 +20,7 @@
+     @Environment(\.appName) var appName
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+ 
++    @AppStorage("ClayDisplay.advanceMeal") private var showAdvanceMeal = false
+     @ObservedObject var viewModel: BolusEntryViewModel
+ 
+     @State private var enteredBolusString = ""
+@@ -224,6 +225,16 @@
+                 recommendedBolusRow
+             }
+ 
++            if showAdvanceMeal, let entry = viewModel.carbEntryChange {
++                TimelineView(.periodic(from: .now, by: 15)) { context in
++                    if entry.startDate.timeIntervalSince(context.date) > 1800 {
++                        Label("Meal more than 30 minutes away. Insulin is not delayed by this notice.", systemImage: "clock")
++                            .font(.footnote)
++                            .fixedSize(horizontal: false, vertical: true)
++                            .accessibilityIdentifier("clay.advanceMeal")
++                    }
++                }
++            }
+             bolusEntryRow
+         }
+     }
+@@ -330,10 +341,19 @@
  
      private var actionArea: some View {
          VStack(spacing: 0) {
@@ -236,7 +274,7 @@
              }
  
              if viewModel.isManualGlucosePromptVisible {
-@@ -351,7 +360,7 @@
+@@ -351,7 +371,7 @@
          case .predictedGlucoseBelowSuspendThreshold(suspendThreshold: let suspendThreshold):
              let suspendThresholdString = displayGlucosePreference.format(suspendThreshold)
              return WarningView(
@@ -245,7 +283,7 @@
                  caption: Text("Your glucose is below or predicted to go below your glucose safety limit, \(suspendThresholdString).", comment: "Caption for bolus screen notice when no bolus is recommended due to prediction dropping below glucose safety limit")
              )
          case .staleGlucoseData:
-@@ -372,7 +381,7 @@
+@@ -372,7 +392,7 @@
              )
          case .predictedGlucoseInRange, .glucoseBelowTarget:
              return WarningView(
@@ -272,7 +310,7 @@
              ForEach(pluginMenuItems.filter( { $0.section == .support })) {
                  $0.view
              }
-@@ -969,3 +971,170 @@
+@@ -969,3 +971,188 @@
          }
      }
  }
@@ -388,6 +426,11 @@
 +}
 +
 +private struct ClayTracePanel: View {
++    @AppStorage("ClayDisplay.advanceMeal") private var advanceMeal = false
++    @AppStorage("ClayDisplay.forecastTiming") private var forecastTiming = false
++    @AppStorage("ClayDisplay.showDIA") private var showDIA = true
++    @AppStorage("ClayDisplay.showTimer") private var showTimer = true
++    @AppStorage("ClayDisplay.showPod") private var showPod = true
 +    @AppStorage("ClayTrace.enabled.v1") private var recording = false
 +    @AppStorage("ClayTrace.writeError") private var writeError = false
 +    @State private var document: ClayDocument?
@@ -397,7 +440,20 @@
 +    var body: some View {
 +        Form {
 +            Section {
++                Toggle("Last calculated DIA", isOn: $showDIA)
++                Toggle("Pod age", isOn: $showPod)
++                Toggle("Zero basal and suspension timer", isOn: $showTimer)
++                Toggle("Time of forecast minimum", isOn: $forecastTiming)
++                Toggle("Meal notice beyond 30 minutes", isOn: $advanceMeal)
++            } header: {
++                Text("Display options")
++            } footer: {
++                Text("These switches only change the display. They never delay insulin or change alerts. Pod replacement reminders remain visible.")
++            }
++            Section {
 +                Text(ClayTrace.lane)
++                Text("Recording includes forecast minima for each two-hour window in mg/dL.")
++                    .font(.footnote)
 +                Toggle("Record feature and basal events", isOn: $recording)
 +                    .onChange(of: recording) { value in
 +                        if value { ClayTrace.record("recordingEnabled") }
@@ -445,10 +501,11 @@
 +}
 --- a/Loop/Loop/Managers/LoopDataManager.swift
 +++ b/Loop/Loop/Managers/LoopDataManager.swift
-@@ -435,14 +435,40 @@
+@@ -435,14 +435,68 @@
          await updateDisplayState(forceStoreRemoteRecommendation: true)
      }
  
++    private(set) var clayForecastMinimum: (cycle: Date, date: Date)?
 +    private(set) var confirmedModel: (date: Date, dia: TimeInterval, type: InsulinType?)?
 +
      func loop() async {
@@ -465,8 +522,35 @@
 +            confirmedModel = (loopBaseTime, model.effectDuration - model.delay, selectedType)
 +        }
 +
++        // Observe the completed cycle, before the separate post-dose chart refresh.
++        clayForecastMinimum = nil
++        var forecastFields = [String:String]()
++        if outcome.error == nil, let prediction = outcome.output?.predictedGlucose,
++           ClayTrace.enabled || UserDefaults.standard.bool(forKey: "ClayDisplay.forecastTiming") {
++            var minima = [Int: (value: Double, date: Date)]()
++            for point in prediction {
++                let seconds = point.startDate.timeIntervalSince(loopBaseTime)
++                guard seconds > 0, seconds <= 21600, point.mgdl.isFinite else { continue }
++                let endHour = seconds <= 7200 ? 2 : (seconds <= 14400 ? 4 : 6)
++                if let old = minima[endHour], old.value <= point.mgdl { continue }
++                minima[endHour] = (point.mgdl, point.startDate)
++            }
++            var lowest = Double.infinity
++            for hour in [2, 4, 6] {
++                guard let sample = minima[hour] else { continue }
++                if sample.value < lowest {
++                    lowest = sample.value
++                    clayForecastMinimum = (loopBaseTime, sample.date)
++                }
++                if ClayTrace.enabled {
++                    let key = "forecast\(hour - 2)to\(hour)h"
++                    forecastFields[key + "MinMgdl"] = String(sample.value)
++                    forecastFields[key + "MinAtUnix"] = String(sample.date.timeIntervalSince1970)
++                }
++            }
++        }
 +        if ClayTrace.enabled {
-+            var fields = [String:String]()
++            var fields = forecastFields
 +            fields["cycleStart"] = String(loopBaseTime.timeIntervalSince1970)
 +            fields["error"] = String(outcome.error != nil)
 +            fields["enacted"] = String(outcome.enacted)
