@@ -1,0 +1,148 @@
+diff --git a/Loop/Loop/View Controllers/StatusTableViewController.swift b/Loop/Loop/View Controllers/StatusTableViewController.swift
+index 5eaa200..41069bc 100644
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift	
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift	
+@@ -218,6 +218,7 @@ final class StatusTableViewController: LoopChartsTableViewController {
+ 
+         if let gestureRecognizer = charts.gestureRecognizer {
+             tableView.addGestureRecognizer(gestureRecognizer)
++            gestureRecognizer.addTarget(self, action: #selector(inspectClayGraph(_:)))
+         }
+ 
+         tableView.estimatedRowHeight = 74
+@@ -485,6 +486,7 @@ final class StatusTableViewController: LoopChartsTableViewController {
+     }
+ 
+     override func viewWillDisappear(_ animated: Bool) {
++        graphCard.removeFromSuperview()
+         super.viewWillDisappear(animated)
+         clayClock?.invalidate()
+         clayClock = nil
+@@ -686,6 +688,69 @@ final class StatusTableViewController: LoopChartsTableViewController {
+         deviceManager.pumpManager?.addStatusObserver(self, queue: .main)
+     }
+     
++    private weak var graphPlot: UIView?
++    private var detailBG = [StoredGlucoseSample]()
++    private var detailCOB = [CarbValue]()
++    private var detailIOB = [InsulinValue]()
++    private var detailDoses = [DoseEntry]()
++    private let graphCard = UILabel()
++    private var inspectingGraph = false
++
++    @objc private func inspectClayGraph(_ gesture: UIGestureRecognizer) {
++        graphCard.removeFromSuperview()
++        if gesture.state == .began { inspectingGraph = false }
++        guard gesture.state == .began || (gesture.state == .changed && inspectingGraph),
++              let plot = graphPlot, plot.window != nil else {
++            inspectingGraph = false
++            return
++        }
++        let point = gesture.location(in: plot)
++        guard let date = statusCharts.glucose.clayDetailDate(at: point), date <= Date() else { return }
++        inspectingGraph = true
++
++        // Never borrow later data or bridge gaps longer than six minutes.
++        func recent<T>(_ samples: [T], _ key: KeyPath<T, Date>) -> T? {
++            samples.filter {
++                (0...360).contains(date.timeIntervalSince($0[keyPath: key]))
++            }.max { $0[keyPath: key] < $1[keyPath: key] }
++        }
++        let unit = statusCharts.glucose.glucoseUnit
++        let bg = recent(detailBG, \.startDate).map {
++            let value = $0.quantity.doubleValue(for: unit)
++            return unit == .milligramsPerDeciliter ? String(format: "%.0f mg/dL", value) : String(format: "%.1f mmol/L", value)
++        } ?? "—"
++        let insulin = recent(detailIOB, \.startDate).map { String(format: "%.2f U", $0.value) } ?? "—"
++        let carbs = recent(detailCOB, \.startDate).map { String(format: "%.1f g", $0.value) } ?? "—"
++        let basal = detailDoses.filter {
++            ($0.type == .basal || $0.type == .tempBasal) && $0.startDate <= date && date < $0.endDate
++        }.max { $0.startDate < $1.startDate }.map { String(format: "%.2f U/h", $0.unitsPerHour) } ?? "—"
++        func clock(_ time: Date) -> String {
++            DateFormatter.localizedString(from: time, dateStyle: .none, timeStyle: .short)
++        }
++        let bolus = detailDoses.filter {
++            $0.type == .bolus && $0.endDate <= date && $0.deliveredUnits != nil
++        }.max { $0.endDate < $1.endDate }
++        var last = "—"
++        if let dose = bolus, let delivered = dose.deliveredUnits {
++            last = String(format: "%.2f U", delivered) + " · " + clock(dose.endDate)
++        }
++        graphCard.text = "\(clock(date))  ·  BG \(bg)\nIOB \(insulin)  ·  COB \(carbs)\nBasal \(basal)  ·  Last bolus \(last)"
++        graphCard.font = .preferredFont(forTextStyle: .caption1)
++        graphCard.numberOfLines = 0
++        graphCard.textAlignment = .center
++        graphCard.backgroundColor = .secondarySystemBackground
++        graphCard.textColor = .label
++        graphCard.layer.cornerRadius = 8
++        graphCard.clipsToBounds = true
++        graphCard.isUserInteractionEnabled = false
++        let width = max(1, plot.bounds.width - 12)
++        let height = graphCard.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height + 8
++        guard height <= plot.bounds.height else { return }
++        let y = point.y < plot.bounds.midY ? plot.bounds.height - height : 0
++        graphCard.frame = CGRect(x: 6, y: y, width: width, height: height)
++        plot.addSubview(graphCard)
++    }
++
+     private lazy var statusCharts = StatusChartsManager(colors: .primary, settings: .default, traitCollection: traitCollection)
+ 
+     override func createChartsManager() -> ChartsManager {
+@@ -841,6 +906,13 @@ final class StatusTableViewController: LoopChartsTableViewController {
+         /// Update the chart data
+ 
+         // Glucose
++        if currentContext.contains(.glucose) { detailBG = glucoseSamples ?? [] }
++        if currentContext.contains(.carbs) { detailCOB = cobValues ?? [] }
++        if currentContext.contains(.insulin) {
++            detailIOB = iobValues ?? []
++            detailDoses = doseEntries ?? []
++        }
++
+         if let glucoseSamples = glucoseSamples {
+             self.statusCharts.setGlucoseValues(glucoseSamples)
+         }
+@@ -1371,7 +1443,9 @@ final class StatusTableViewController: LoopChartsTableViewController {
+             switch ChartRow(rawValue: indexPath.row)! {
+             case .glucose:
+                 cell.setChartGenerator(generator: { [weak self] (frame) in
+-                    return self?.statusCharts.glucoseChart(withFrame: frame)?.view
++                    let plot = self?.statusCharts.glucoseChart(withFrame: frame)?.view
++                    self?.graphPlot = plot
++                    return plot
+                 })
+                 cell.setTitleLabelText(label: NSLocalizedString("Glucose", comment: "The title of the glucose and prediction graph"))
+                 cell.setTitleTextColor(color: ChartColorPalette.primary.glucoseTint)
+diff --git a/LoopKit/LoopKitUI/Charts/PredictedGlucoseChart.swift b/LoopKit/LoopKitUI/Charts/PredictedGlucoseChart.swift
+index 1e91e64..b76859c 100644
+--- a/LoopKit/LoopKitUI/Charts/PredictedGlucoseChart.swift
++++ b/LoopKit/LoopKitUI/Charts/PredictedGlucoseChart.swift
+@@ -12,6 +12,16 @@ import UIKit
+ 
+ public class PredictedGlucoseChart: GlucoseChart, ChartProviding {
+ 
++    // Use this chart's rendered plot, including its actual axis padding.
++    private var detailDomain: (CGRect, Date, Date)?
++
++    public func clayDetailDate(at point: CGPoint) -> Date? {
++        guard let (plot, first, last) = detailDomain, plot.width > 0,
++              plot.contains(point), first < last else { return nil }
++        let fraction = Double((point.x - plot.minX) / plot.width)
++        return first.addingTimeInterval(last.timeIntervalSince(first) * fraction)
++    }
++
+     public private(set) var glucosePoints: [ChartPoint] = [] {
+         didSet {
+             if let lastDate = glucosePoints.last?.x as? ChartAxisValueDate {
+@@ -100,6 +110,11 @@ extension PredictedGlucoseChart {
+         let coordsSpace = ChartCoordsSpaceLeftBottomSingleAxis(chartSettings: chartSettings, chartFrame: frame, xModel: xAxisModel, yModel: yAxisModel)
+ 
+         let (xAxisLayer, yAxisLayer, innerFrame) = (coordsSpace.xAxisLayer, coordsSpace.yAxisLayer, coordsSpace.chartInnerFrame)
++        detailDomain = nil
++        if let first = xAxisValues.first as? ChartAxisValueDate,
++           let last = xAxisValues.last as? ChartAxisValueDate {
++            detailDomain = (innerFrame, first.date, last.date)
++        }
+ 
+         // The glucose targets
+         let targetFill = colors.glucoseTint.withAlphaComponent(0.2)
