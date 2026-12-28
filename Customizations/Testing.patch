@@ -357,3 +357,130 @@
                      .padding([.top, .horizontal])
                      .transition(AnyTransition.opacity.combined(with: .move(edge: .bottom)))
              }
+diff --git a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
+index d9d0234..c2405b7 100644
+--- a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
++++ b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
+@@ -18,7 +18,7 @@ extension SettingsView {
+             ExperimentsSettingsView(automaticDosingStrategy: viewModel.automaticDosingStrategy)
+         } label: {
+             HStack(spacing: 15) {
+-                Image(systemName: "flask")
++                Image(systemName: "slider.horizontal.3")
+                     .resizable()
+                     .aspectRatio(contentMode: .fit)
+                     .fontWeight(.semibold)
+@@ -27,9 +27,9 @@ extension SettingsView {
+                     .frame(width: 60, height: 60)
+                     .accessibilityHidden(true)
+                 VStack(alignment: .leading) {
+-                    Text(NSLocalizedString("Algorithm Experiments", comment: "The title of the Algorithm Experiments section in settings"))
++                    Text(NSLocalizedString("Algorithm", comment: "The title of the Algorithm Experiments section in settings"))
+                         .foregroundColor(.primary)
+-                    DescriptiveText(label: NSLocalizedString("Optional Algorithm Changes", comment: "Subtitle for the Algorithm Experiments settings row"))
++                    DescriptiveText(label: NSLocalizedString("Basal Lock and experiments", comment: "Subtitle for the Algorithm Experiments settings row"))
+                 }
+             }
+             .padding(.vertical, 10)
+@@ -49,10 +49,17 @@ public struct ExperimentRow: View {
+             Text(enabled ? "On" : "Off")
+                 .foregroundColor(enabled ? .red : .secondary)
+         }
+-        .padding()
+-        .background(Color(UIColor.secondarySystemBackground))
+-        .foregroundColor(.accentColor)
+-        .cornerRadius(10)
++        .accessibilityElement(children: .combine)
++    }
++}
++
++private struct AlgorithmBasalLockDestination: View {
++    @Environment(\.presentationMode) private var presentation
++    @StateObject private var model = PreferencesViewModel(preferencesProvider: Preferences.shared)
++
++    var body: some View {
++        BasalLockEditor(preferencesViewModel: model)
++            .environment(\.dismissAction, { presentation.wrappedValue.dismiss() })
+     }
+ }
+ 
+@@ -65,37 +72,35 @@ public struct ExperimentsSettingsView: View {
+     var automaticDosingStrategy: AutomaticDosingStrategy
+ 
+     public var body: some View {
+-        ScrollView {
+-            VStack(alignment: .center, spacing: 12) {
+-                Text(NSLocalizedString("Algorithm Experiments", comment: "Navigation title for algorithms experiments screen"))
+-                    .font(.headline)
+-                VStack {
+-                    Text("⚠️").font(.largeTitle)
+-                    Text("Caution")
+-                }
+-                Divider()
+-                VStack(alignment: .leading, spacing: 12) {
+-                    Text(NSLocalizedString("Algorithm Experiments are optional modifications to the Loop Algorithm. These modifications are less tested than the standard Loop Algorithm, so please use carefully.", comment: "Algorithm Experiments description."))
+-                    Text(NSLocalizedString("In future versions of Loop these experiments may change, end up as standard parts of the Loop Algorithm, or be removed from Loop entirely. Please follow along in the Loop Zulip chat to stay informed of possible changes to these features.", comment: "Algorithm Experiments description second paragraph."))
++        List {
++            Section(header: Text("Delivery limits")) {
++                NavigationLink(destination: AlgorithmBasalLockDestination()) {
++                    Label("Basal Lock", systemImage: "lock")
+                 }
+-                .foregroundColor(.secondary)
+-
+-                Divider()
++            }
++            Section {
++                Label("Experiments can change insulin delivery and have had less testing than standard Loop.", systemImage: "exclamationmark.triangle")
++                    .font(.subheadline)
++                    .fixedSize(horizontal: false, vertical: true)
++            }
++            Section(header: Text("Dosing experiments")) {
+                 NavigationLink(destination: GuardAndRunwaySelectionView(isGuardAndRunwayEnabled: $isGuardAndRunwayEnabled)) {
+                     ExperimentRow(
+                         name: NSLocalizedString("Guard + Runway v2", comment: "Title of guard and runway experiment, second version"),
+                         enabled: isGuardAndRunwayEnabled)
+                 }
+-                NavigationLink(destination: SlowRetrospectiveCorrectionSelectionView(isSlowRetrospectiveCorrectionEnabled: $isSlowRetrospectiveCorrectionEnabled)) {
+-                    ExperimentRow(
+-                        name: NSLocalizedString("Slow Retrospective Correction", comment: "Title of slow retrospective correction experiment"),
+-                        enabled: isSlowRetrospectiveCorrectionEnabled)
+-                }
+                 NavigationLink(destination: GlucoseBasedApplicationFactorSelectionView(isGlucoseBasedApplicationFactorEnabled: $isGlucoseBasedApplicationFactorEnabled, automaticDosingStrategy: automaticDosingStrategy)) {
+                     ExperimentRow(
+                         name: NSLocalizedString("Glucose Based Partial Application", comment: "Title of glucose based partial application experiment"),
+                         enabled: isGlucoseBasedApplicationFactorEnabled && automaticDosingStrategy == .automaticBolus)
+                 }
++            }
++            Section(header: Text("Correction experiments")) {
++                NavigationLink(destination: SlowRetrospectiveCorrectionSelectionView(isSlowRetrospectiveCorrectionEnabled: $isSlowRetrospectiveCorrectionEnabled)) {
++                    ExperimentRow(
++                        name: NSLocalizedString("Slow Retrospective Correction", comment: "Title of slow retrospective correction experiment"),
++                        enabled: isSlowRetrospectiveCorrectionEnabled)
++                }
+                 NavigationLink(destination: IntegralRetrospectiveCorrectionSelectionView(isIntegralRetrospectiveCorrectionEnabled: $isIntegralRetrospectiveCorrectionEnabled)) {
+                     ExperimentRow(
+                         name: NSLocalizedString("Integral Retrospective Correction", comment: "Title of integral retrospective correction experiment"),
+@@ -106,14 +111,17 @@ public struct ExperimentsSettingsView: View {
+                         name: NSLocalizedString("Negative Insulin Damper", comment: "Title of negative insulin damper experiment"),
+                         enabled: isNegativeInsulinDamperEnabled)
+                 }
+-                Text(NSLocalizedString("About 2 weeks with the same setup is a good amount of time to see a change in outcomes such as time in range and lows. Over just a few days, ordinary day-to-day variation can hide or exaggerate the effect.", comment: "Suggested length of time to try an algorithm experiment setup."))
+-                    .font(.footnote)
+-                    .foregroundColor(.secondary)
+-                    .frame(maxWidth: .infinity, alignment: .leading)
+-                Spacer()
+             }
+-            .padding()
++            Section {
++                DisclosureGroup("About experiments") {
++                    Text(NSLocalizedString("In future versions of Loop these experiments may change, end up as standard parts of the Loop Algorithm, or be removed from Loop entirely. Please follow along in the Loop Zulip chat to stay informed of possible changes to these features.", comment: "Algorithm Experiments description second paragraph."))
++                    Text(NSLocalizedString("About 2 weeks with the same setup is a good amount of time to see a change in outcomes such as time in range and lows. Over just a few days, ordinary day-to-day variation can hide or exaggerate the effect.", comment: "Suggested length of time to try an algorithm experiment setup."))
++                }
++                .font(.footnote)
++            }
+         }
++        .listStyle(InsetGroupedListStyle())
++        .navigationTitle("Algorithm")
+         .navigationBarTitleDisplayMode(.inline)
+     }
+ }
