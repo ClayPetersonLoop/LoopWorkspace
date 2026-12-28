@@ -1,0 +1,110 @@
+diff --git a/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift b/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift
+index ff3df62..240cb55 100644
+--- a/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift	
++++ b/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift	
+@@ -9,6 +9,93 @@ import Foundation
+ import LoopKit
+ import SwiftUI
+ 
++private struct ClayProfileComparison: View {
++    let profiles: [TherapyProfile]
++
++    private struct Segment {
++        let start: TimeInterval
++        let value: String
++    }
++
++    private struct Schedule {
++        let label: String
++        let zone: String
++        let segments: [Segment]
++
++        func value(at time: TimeInterval) -> String {
++            segments.last(where: { $0.start <= time })?.value ?? "—"
++        }
++    }
++
++    private func number(_ n: Double) -> String {
++        n.formatted(.number.grouping(.never).precision(.fractionLength(0...8)))
++    }
++
++    private func glucoseUnit(_ unit: LoopUnit) -> String {
++        unit.unitString.hasPrefix("mmol") ? "mmol/L" : "mg/dL"
++    }
++
++    private func schedules(_ profile: TherapyProfile) -> [Schedule] {
++        let b = profile.basalRateSchedule
++        let c = profile.carbRatioSchedule
++        let i = profile.insulinSensitivitySchedule
++        let g = profile.glucoseTargetRangeSchedule
++        return [
++            Schedule(label: "Basal", zone: b.timeZone.identifier, segments: b.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " U/h")
++            }),
++            Schedule(label: "Carb ratio", zone: c.timeZone.identifier, segments: c.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " g/U")
++            }),
++            Schedule(label: "Sensitivity", zone: i.timeZone.identifier, segments: i.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " " + glucoseUnit(i.unit) + "/U")
++            }),
++            Schedule(label: "Target", zone: g.timeZone.identifier, segments: g.items.map {
++                let range = number($0.value.minValue) + "–" + number($0.value.maxValue)
++                return Segment(start: $0.startTime, value: range + " " + glucoseUnit(g.unit))
++            })
++        ]
++    }
++
++    private func clock(_ seconds: TimeInterval) -> String {
++        String(format: "%02d:%02d", Int(seconds) / 3600, Int(seconds) % 3600 / 60)
++    }
++
++    var body: some View {
++        let matrix = profiles.map { schedules($0) }
++        let all = matrix.flatMap { $0 }
++        let starts = Set(all.flatMap { $0.segments.map(\.start) } + [0]).sorted()
++        let showZones = Set(all.map(\.zone)).count > 1
++        List {
++            Text("Stored schedules by local clock time. Differences include units and time zones. Temporary overrides are excluded.")
++                .font(.footnote)
++            ForEach(starts.indices, id: \.self) { index in
++                let time = starts[index]
++                let end = index + 1 < starts.count ? starts[index + 1] : 86400
++                Section(header: Text(clock(time) + " – " + clock(end))) {
++                    ForEach(0..<4, id: \.self) { column in
++                        comparison(matrix.map { $0[column] }, at: time, showZones: showZones)
++                    }
++                }
++            }
++        }
++        .navigationTitle("Compare Profiles")
++    }
++
++    private func comparison(_ schedules: [Schedule], at time: TimeInterval, showZones: Bool) -> some View {
++        let values = schedules.map { $0.value(at: time) + (showZones ? " · " + $0.zone : "") }
++        let changed = Set(values).count > 1
++        return VStack(alignment: .leading, spacing: 5) {
++            Text((schedules.first?.label ?? "") + (changed ? " · Different" : " · Same"))
++                .font(.headline)
++                .foregroundColor(changed ? .accentColor : .secondary)
++            ForEach(profiles.indices, id: \.self) { index in
++                Text(profiles[index].name + "   " + values[index]).monospacedDigit()
++            }
++        }
++    }
++}
++
+ public struct TherapyProfilesView: View {
+     @ObservedObject public var viewModel: TherapyProfilesViewModel
+     @Environment(\.dismissAction) var dismissAction
+@@ -32,6 +119,11 @@ public struct TherapyProfilesView: View {
+         ZStack {
+             NavigationStack {
+                 List {
++                    if viewModel.profiles.count > 1 {
++                        NavigationLink("Compare Profiles") {
++                            ClayProfileComparison(profiles: viewModel.profiles)
++                        }
++                    }
+                     Section(footer: Text(String(format: LocalizedString("%1$@ doses with the profile marked with a checkmark. Tap a profile to review, edit, activate, rename or delete it.", comment: "Profiles list footer (1: app name)"), appName))) {
+                         ForEach(viewModel.profiles, id: \.name) { profile in
+                             NavigationLink(destination: TherapyProfileView(viewModel: viewModel, profileName: profile.name)) {
