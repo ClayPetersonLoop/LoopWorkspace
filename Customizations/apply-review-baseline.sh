@@ -17,5 +17,8 @@ for name in Loop ModelPreview LyumjevAgeLab PodDashboard ReviewSource ReviewCata
     git apply "$patch"
 done
 shasum -a 256 -c Customizations/review-baseline.sha256
+# PR 06 is display-only. Pin the reviewed dashboard diff before applying it.
+# No treatment switch or carb absorption modifier ships with this timer.
+echo '473f15eb3ddc4c408623ad048b8065beff00b97791ae72fecc91186beb93bf1a  Customizations/ContinuousSuspend.patch' | shasum -a 256 -c -
 git apply --check "Customizations/ContinuousSuspend.patch"
 git apply "Customizations/ContinuousSuspend.patch"
