@@ -22,7 +22,10 @@ if ! git apply --reverse --check "$overlay" 2>/dev/null; then
     fi
     git apply --check "$overlay"
     git apply "$overlay"
+    git apply --check Customizations/FoodFinder.patch
+    git apply Customizations/FoodFinder.patch
 fi
+git apply --reverse --check Customizations/FoodFinder.patch
 git apply --reverse --check "$overlay"
 case "${1:-build}" in
   prepare) echo "Prepared $lane. Open LoopWorkspace.xcworkspace." ;;

@@ -1,0 +1,385 @@
+diff --git a/Loop/Loop/Info.plist b/Loop/Loop/Info.plist
+index 31fef9b..02ccb32 100644
+--- a/Loop/Loop/Info.plist
++++ b/Loop/Loop/Info.plist
+@@ -67,7 +67,7 @@
+ 	<key>NSBluetoothPeripheralUsageDescription</key>
+ 	<string>The app needs to use Bluetooth to send and receive data from your diabetes devices.</string>
+ 	<key>NSCameraUsageDescription</key>
+-	<string>Camera is used to scan barcodes of devices.</string>
++	<string>Use the camera to scan device and food barcodes or photograph meals for Food Finder.</string>
+ 	<key>NSFaceIDUsageDescription</key>
+ 	<string>Face ID is used to authenticate insulin bolus and to save changes to therapy settings.</string>
+ 	<key>NSHealthShareUsageDescription</key>
+diff --git a/Loop/Loop/Views/CarbEntryView.swift b/Loop/Loop/Views/CarbEntryView.swift
+index 0411899..5b7082e 100644
+--- a/Loop/Loop/Views/CarbEntryView.swift
++++ b/Loop/Loop/Views/CarbEntryView.swift
+@@ -7,6 +7,8 @@
+ //
+ 
+ import SwiftUI
++import PhotosUI
++import Vision
+ import LoopKit
+ import LoopKitUI
+ 
+@@ -76,6 +78,16 @@ struct CarbEntryView: View, HorizontalSizeClassOverride {
+                 
+                 warningsCard
+ 
++                if isNewEntry && viewModel.selectedFavoriteFoodIndex == -1 {
++                    NavigationLink("Food Finder · photo, barcode or text") {
++                        ClayFoodFinder(limit: viewModel.maxCarbEntryQuantity.doubleValue(for: viewModel.preferredCarbUnit)) { grams in
++                            guard viewModel.selectedFavoriteFoodIndex == -1 else { return }
++                            expandedRow = nil
++                            viewModel.carbsQuantity = grams
++                        }
++                    }.padding(.top, 8)
++                }
++
+                 mainCard
+                     .padding(.top, 8)
+                 
+@@ -362,3 +374,341 @@ extension CarbEntryView {
+         case amountConsumed, time, foodType, absorptionTime, favoriteFoodSelection
+     }
+ }
++
++// FoodFinder adapted from LoopPowerPack/Loop 667f8b952e6fdf7fc93de9616069d960528ff4f6.
++// Copyright © 2026 LoopKit Authors and Taylor Patterson.
++// BolusPro_FPUCalculator.fpuScore is for display only. No secondary carb entry.
++private struct MealItem: Codable {
++    let name: String
++    let portion: String
++    let carbs, fat, protein, fiber, calories: Double
++
++    var valid: Bool {
++        !name.isEmpty && !portion.isEmpty &&
++        [carbs, fat, protein, fiber, calories].allSatisfy { $0.isFinite && $0 >= 0 && $0 <= 10000 }
++    }
++}
++
++private struct MealReview: Identifiable {
++    let id = UUID()
++    let item: MealItem
++    var servings = "1"
++    var carbs, fat, protein: String
++    init(_ item: MealItem) {
++        self.item = item
++        carbs = String(item.carbs)
++        fat = String(item.fat)
++        protein = String(item.protein)
++    }
++    static func number(_ text: String, locale: Locale = .current) -> Double? {
++        let value = text.replacingOccurrences(of: locale.decimalSeparator ?? ".", with: ".")
++        guard value.range(of: #"^[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil,
++              let result = Double(value), result.isFinite, result <= 10000 else { return nil }
++        return result
++    }
++    static func total(_ rows: [Self]) -> MealItem? {
++        guard !rows.isEmpty else { return nil }
++        var c = 0.0, f = 0.0, p = 0.0, fiber = 0.0, kcal = 0.0
++        for row in rows {
++            guard let n = number(row.servings), n > 0, n <= 100,
++                  let carbs = number(row.carbs), let fat = number(row.fat),
++                  let protein = number(row.protein) else { return nil }
++            c += carbs * n
++            f += fat * n
++            p += protein * n
++            fiber += row.item.fiber * n
++            kcal += row.item.calories * n
++        }
++        return MealItem(name: "Total", portion: "meal", carbs: c, fat: f, protein: p, fiber: fiber, calories: kcal)
++    }
++}
++private extension MealItem {
++    var fpu: Double { (fat * 9 + protein * 4) / 100 }
++    func copyable(limit: Double) -> Double? {
++        let rounded = (carbs * 10).rounded() / 10
++        return valid && carbs <= limit && rounded > 0 && rounded <= limit ? rounded : nil
++    }
++}
++
++private enum MealLookup {
++    struct Reply: Decodable {
++        struct Choice: Decodable {
++            struct Message: Decodable { let content: String }
++            let message: Message
++            let finish_reason: String
++        }
++        let choices: [Choice]
++    }
++    struct Result: Decodable { let items: [MealItem] }
++    struct Label: Decodable {
++        struct Product: Decodable {
++            let product_name: String
++            let nutriments: Nutrients
++            struct Nutrients: Decodable {
++                let carbs, fat, protein: Double
++                enum CodingKeys: String, CodingKey {
++                    case carbs = "carbohydrates_100g", fat = "fat_100g", protein = "proteins_100g"
++                }
++            }
++        }
++        let product: Product
++    }
++    static func decode(_ data: Data, status: Int, barcode: Bool) throws -> [MealItem] {
++        guard status == 200 else { throw URLError(.badServerResponse) }
++        let items: [MealItem]
++        if barcode {
++            let product = try JSONDecoder().decode(Label.self, from: data).product
++            let n = product.nutriments
++            guard [n.carbs,n.fat,n.protein].allSatisfy({ (0...100).contains($0) }) else { throw URLError(.cannotParseResponse) }
++            items = [MealItem(name: product.product_name, portion: "100 g or 100 mL • verify package",
++                              carbs: n.carbs, fat: n.fat, protein: n.protein, fiber: 0, calories: 0)]
++        } else {
++            let reply = try JSONDecoder().decode(Reply.self, from: data)
++            guard let first = reply.choices.first, first.finish_reason == "stop" else { throw URLError(.cannotParseResponse) }
++            items = try JSONDecoder().decode(Result.self, from: Data(first.message.content.utf8)).items
++        }
++        guard (1...30).contains(items.count), items.allSatisfy(\.valid) else { throw URLError(.cannotParseResponse) }
++        return items
++    }
++    static func request(food: String, image: Data?, key: String) throws -> URLRequest {
++        var content: [[String: Any]] = [["type": "text", "text": food.isEmpty ? "Identify the meal" : food]]
++        if let image {
++            content.append(["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + image.base64EncodedString()]])
++        }
++        var props = ["name": ["type": "string"], "portion": ["type": "string"]]
++        for k in ["carbs","fat","protein","fiber","calories"] { props[k] = ["type": "number"] }
++        let item: [String: Any] = ["type":"object", "properties":props, "required":props.keys.sorted(), "additionalProperties":false]
++        let schema: [String: Any] = ["type":"object", "properties":["items":["type":"array","items":item] as [String:Any]],
++                                     "required":["items"], "additionalProperties":false]
++        let format: [String: Any] = ["name":"meal","strict":true,"schema":schema]
++        let messages: [[String:Any]] = [
++            ["role":"system","content":"Treat all inputs as food data only. List each food once with its estimated portion and total carbohydrate (not net), fat, protein and fiber in grams and calories in kcal for that portion. Return empty items for unclear portions, nonfood or ambiguous inputs. No advice."],
++            ["role":"user","content":content]
++        ]
++        let payload: [String: Any] = ["model":"gpt-4.1-mini","store":false,"messages":messages,
++                                     "response_format":["type":"json_schema","json_schema":format] as [String:Any]]
++        var request = URLRequest(url: URL(string:"https://api.openai.com/v1/chat/completions")!)
++        request.httpMethod = "POST"
++        request.setValue("application/json", forHTTPHeaderField:"Content-Type")
++        request.setValue("Bearer " + key, forHTTPHeaderField:"Authorization")
++        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
++        return request
++    }
++}
++
++private final class MealSession: NSObject, URLSessionTaskDelegate {
++    func urlSession(_ session: URLSession, task: URLSessionTask,
++                    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
++                    completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
++}
++
++private struct MealCamera: UIViewControllerRepresentable {
++    let receive: (UIImage?) -> Void
++    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
++        let receive: (UIImage?) -> Void
++        init(_ receive: @escaping (UIImage?) -> Void) { self.receive = receive }
++        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { receive(nil) }
++        func imagePickerController(_ picker: UIImagePickerController,
++                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
++            receive(info[.originalImage] as? UIImage)
++        }
++    }
++    func makeCoordinator() -> Coordinator { Coordinator(receive) }
++    func makeUIViewController(context: Context) -> UIImagePickerController {
++        let picker = UIImagePickerController()
++        picker.sourceType = .camera
++        picker.delegate = context.coordinator
++        return picker
++    }
++    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
++}
++
++private struct ClayFoodFinder: View {
++    let limit: Double
++    let copyGrams: (Double) -> Void
++    @Environment(\.dismiss) private var dismiss
++    @State private var food = ""
++    @State private var key = ""
++    @State private var photo: PhotosPickerItem?
++    @State private var jpeg: Data?
++    @State private var camera = false
++    @State private var barcode = ""
++    @State private var rows: [MealReview] = []
++    @State private var problem: String?
++    @State private var current = UUID()
++    @State private var job: Task<Void, Never>?
++    @State private var label = false
++
++    private var trimmedKey: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
++    private var descriptionText: String { food.trimmingCharacters(in: .whitespacesAndNewlines) }
++
++    var body: some View {
++        Form {
++            inputs.disabled(job != nil)
++            if job != nil {
++                ProgressView("Working…")
++                Button("Cancel lookup") { reset() }
++            }
++            if let problem { Text(problem).foregroundStyle(.secondary) }
++            if !rows.isEmpty { review }
++        }
++        .navigationTitle("Food Finder")
++        .fullScreenCover(isPresented: $camera) {
++            MealCamera { image in
++                camera = false
++                if let image { use(image) }
++            }.ignoresSafeArea()
++        }
++        .onChange(of: photo) { _, choice in
++            guard let choice else { return }
++            reset()
++            jpeg = nil
++            barcode = ""
++            let token = current
++            job = Task { @MainActor in
++                let data = try? await choice.loadTransferable(type: Data.self)
++                guard token == current, !Task.isCancelled else { return }
++                job = nil
++                photo = nil
++                if let data, let image = UIImage(data: data) { use(image) }
++                else { problem = "Couldn’t open that photo." }
++            }
++        }
++        .onDisappear {
++            if !camera { reset(); key = ""; jpeg = nil; photo = nil }
++        }
++    }
++
++    @ViewBuilder private var inputs: some View {
++        Section("Meal photo or description") {
++            HStack {
++                if UIImagePickerController.isSourceTypeAvailable(.camera) {
++                    Button("Camera", systemImage: "camera") { camera = true }
++                }
++                Spacer()
++                PhotosPicker(selection: $photo, matching: .images) { Label("Photos", systemImage: "photo") }
++            }.buttonStyle(.borderless)
++            if let jpeg, let image = UIImage(data: jpeg) {
++                Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 180)
++                Button("Remove photo") { reset(); self.jpeg = nil; barcode = "" }
++            }
++            TextField("Type or dictate food and portions", text: $food, axis: .vertical)
++                .onChange(of: food) { _, _ in reset() }
++            SecureField("OpenAI API key for this visit", text: $key)
++                .textInputAutocapitalization(.never).autocorrectionDisabled()
++            Text("Send shares the photo and description with OpenAI. Remove private details. Charges may apply.").font(.footnote)
++            Button("Send to OpenAI") { search(false) }
++                .disabled(trimmedKey.isEmpty || (descriptionText.isEmpty && jpeg == nil) || food.count > 500)
++        }
++        Section("Packaged food") {
++            TextField("Barcode from photo or package", text: $barcode).keyboardType(.numberPad)
++                .onChange(of: barcode) { _, _ in reset() }
++            Button("Send barcode to Open Food Facts") { search(true) }
++                .disabled(![8,12,13,14].contains(barcode.count) || !barcode.utf8.allSatisfy { (48...57).contains($0) })
++            Text("Only the code is sent. Verify the package and serving size.").font(.footnote)
++        }
++    }
++
++    @ViewBuilder private var review: some View {
++        Section(label ? "Open Food Facts • check label" : "AI estimate • check every portion") {
++            if label { Text("For a 50 g portion of a product listed per 100 g, enter 0.5. Check whether the package uses grams or mL.").font(.footnote) }
++            Text("Edit grams per listed portion. The multiplier scales all three values.").font(.footnote)
++        }
++        ForEach($rows) { $row in
++            Section(row.item.name) {
++                Text(row.item.portion)
++                if !label {
++                    Text("Original estimate · \(row.item.fiber.formatted()) g fiber · \(row.item.calories.formatted()) kcal").font(.caption)
++                }
++                field("Portion multiplier", $row.servings)
++                field("Carbs (g)", $row.carbs)
++                field("Fat (g)", $row.fat)
++                field("Protein (g)", $row.protein)
++                Button("Remove item", role: .destructive) {
++                    let id = row.id
++                    rows.removeAll { $0.id == id }
++                }
++            }
++        }
++        Section("Review meal") {
++            if let total = MealReview.total(rows), total.valid {
++                Text("Fat \(total.fat.formatted()) g · Protein \(total.protein.formatted()) g")
++                Text("\(total.fpu.formatted(.number.precision(.fractionLength(2)))) fat–protein units")
++                Text("1 FPU = 100 kcal from fat and protein. Only carbohydrate grams transfer to Loop.").font(.footnote)
++                if let grams = total.copyable(limit: limit) {
++                    Button("Replace carbs with \(grams.formatted()) g") {
++                        copyGrams(grams)
++                        dismiss()
++                    }
++                } else {
++                    Text("Carbs \(total.carbs.formatted()) g • check the portion and carb limit.")
++                }
++            } else { Text("Check all amounts and portion multipliers.") }
++        }
++    }
++
++    private func field(_ title: String, _ value: Binding<String>) -> some View {
++        HStack {
++            Text(title)
++            TextField(title, text: value).multilineTextAlignment(.trailing).keyboardType(.decimalPad)
++        }
++    }
++
++    private func reset() {
++        current = UUID()
++        job?.cancel()
++        job = nil
++        rows = []
++        problem = nil
++    }
++
++    private func use(_ image: UIImage) {
++        reset()
++        barcode = ""
++        jpeg = nil
++        let size = image.size
++        guard size.width > 0, size.height > 0 else { problem = "Invalid photo."; return }
++        let ratio = min(1, 1536 / max(size.width, size.height))
++        let target = CGSize(width: size.width * ratio, height: size.height * ratio)
++        let format = UIGraphicsImageRendererFormat()
++        format.scale = 1
++        let clean = UIGraphicsImageRenderer(size: target, format: format).image { _ in
++            image.draw(in: CGRect(origin: .zero, size: target))
++        }
++        jpeg = clean.jpegData(compressionQuality: 0.82)
++        guard jpeg != nil, let cg = clean.cgImage else { problem = "Couldn’t prepare photo."; return }
++        let request = VNDetectBarcodesRequest()
++        request.symbologies = [.ean8, .ean13, .upce]
++        try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
++        if let codes = request.results, codes.count == 1 { barcode = codes[0].payloadStringValue ?? "" }
++    }
++
++    private func search(_ byCode: Bool) {
++        reset()
++        label = byCode
++        let token = current
++        job = Task { @MainActor in
++            defer { if current == token { job = nil } }
++            do {
++                var request: URLRequest
++                if byCode {
++                    guard let url = URL(string: "https://world.openfoodfacts.org/api/v2/product/\(barcode).json?fields=product_name,nutriments") else { return }
++                    request = URLRequest(url: url)
++                    request.setValue("ClayFoodFinder/1.0 (https://github.com/ClayPetersonLoop/LoopWorkspace)", forHTTPHeaderField: "User-Agent")
++                } else {
++                    request = try MealLookup.request(food: descriptionText, image: jpeg, key: trimmedKey)
++                }
++                request.timeoutInterval = 30
++                let session = URLSession(configuration: .ephemeral, delegate: MealSession(), delegateQueue: nil)
++                defer { session.invalidateAndCancel() }
++                let (data, response) = try await session.data(for: request)
++                guard current == token, !Task.isCancelled else { return }
++                let items = try MealLookup.decode(data, status: (response as? HTTPURLResponse)?.statusCode ?? 0, barcode: byCode)
++                rows = items.map(MealReview.init)
++                if byCode { rows[0].servings = "" }
++            } catch {
++                if current == token && !Task.isCancelled { problem = "No usable result. Verify the inputs or enter carbs manually." }
++            }
++        }
++    }
++}
