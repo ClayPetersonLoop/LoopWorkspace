@@ -47,7 +47,7 @@ for token in ("manager is TestingPumpManager.Type", "manager is TestingCGMManage
               "cgmManager is TestingCGMManager else", "return pumpManagers.filter", "return availableCGMManagers.filter"):
     if token not in src:
         raise SystemExit("Missing mock restriction: " + token)
-lane = "Clay-Development" if dev else "Clay-All-Features"
+lane = "Clay-Dev" if dev else "Clay-All"
 old = "Clay-Display" if dev else "Clay-Testing"
 edit("Views/SettingsView.swift", f'static let lane = "{old}"', f'static let lane = "{lane} burner"')
 status = "View Controllers/StatusTableViewController.swift"
@@ -60,8 +60,8 @@ with Path("LoopConfigOverride.xcconfig").open("a") as config:
     config.write(f"\n// Isolated burner copy only\nMAIN_APP_BUNDLE_IDENTIFIER = org.claypeterson.burner.{name.lower()}\nMAIN_APP_DISPLAY_NAME = {name}\nURL_SCHEME_NAME = {name}\n")
 PY
 )
-prepare Clay-All-Features fc60e51aa7b8d8e50413d27b8d55917df304ce5c ClayAll
-prepare Clay-Development a8eb72e7b8a6c0f470e627f5b2cdd15a7fbd1a1f ClayDev
+prepare Clay-All fc60e51aa7b8d8e50413d27b8d55917df304ce5c ClayAll
+prepare Clay-Dev a8eb72e7b8a6c0f470e627f5b2cdd15a7fbd1a1f ClayDev
 echo "Prepared both sources. Keep Apple Health glucose, insulin and carbohydrate sharing disabled for both apps."
 build() (
     set -euo pipefail
