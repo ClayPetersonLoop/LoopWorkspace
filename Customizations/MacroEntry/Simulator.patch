@@ -1,0 +1,92 @@
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -24,6 +24,9 @@
+     @Environment(\.glucoseTintColor) private var glucoseTintColor
+     @Environment(\.insulinTintColor) private var insulinTintColor
+     @Environment(\.isInvestigationalDevice) private var isInvestigationalDevice
++    #if DEBUG && targetEnvironment(simulator)
++    @AppStorage("ClayAll.macroPreview") private var clayMacroPreview = false
++    #endif
+ 
+     @State var viewModel: SettingsViewModel
+     @ObservedObject var versionUpdateViewModel: VersionUpdateViewModel
+@@ -84,6 +87,7 @@
+                     if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
+                         Section {
+                             NavigationLink("Model & dashboard review") { ClayAgeLab() }
++                            Toggle("Macro entry & FPU preview", isOn: $clayMacroPreview)
+                         } header: {
+                             Text("Simulated devices")
+                         }
+--- a/Loop/Loop/Views/CarbEntryView.swift
++++ b/Loop/Loop/Views/CarbEntryView.swift
+@@ -17,6 +17,10 @@
+ 
+     @ObservedObject var viewModel: CarbEntryViewModel
+         
++    #if DEBUG && targetEnvironment(simulator)
++    @AppStorage("ClayAll.macroPreview") private var clayMacroPreview = false
++    @State private var macroFields = MacroFields()
++    #endif
+     @State private var expandedRow: Row?
+     
+     @State private var showHowAbsorptionTimeWorks = false
+@@ -79,6 +83,12 @@
+                 mainCard
+                     .padding(.top, 8)
+                 
++                #if DEBUG && targetEnvironment(simulator)
++                if clayMacroPreview && macroFields.reviewing {
++                    Text("Preview only. Clear macros to continue with carbs alone.").font(.footnote)
++                    Button("Clear macros") { macroFields = MacroFields() }
++                }
++                #endif
+                 continueActionButton
+                 
+                 if isNewEntry, FeatureFlags.allowExperimentalFeatures {
+@@ -137,6 +147,13 @@
+ 
+             CardSectionDivider()
+             
++            #if DEBUG && targetEnvironment(simulator)
++            if clayMacroPreview && isNewEntry && viewModel.selectedFavoriteFoodIndex == -1 {
++                MacroPanel(fields: $macroFields, carbs: viewModel.carbsQuantity,
++                           date: viewModel.time, duration: viewModel.absorptionTime)
++                CardSectionDivider()
++            }
++            #endif
+             DatePickerRow(date: $viewModel.time, isFocused: timeFocused, minimumDate: viewModel.minimumDate, maximumDate: viewModel.maximumDate)
+             
+             CardSectionDivider()
+@@ -339,21 +356,29 @@
+         }
+     }
+     
++    private var clayMacroReviewing: Bool {
++        #if DEBUG && targetEnvironment(simulator)
++        return clayMacroPreview && macroFields.reviewing
++        #else
++        return false
++        #endif
++    }
++
+     private var continueButton: some View {
+         Button(action: viewModel.continueToBolus) {
+             Text("Continue", comment: "Button label for continue")
+         }
+-        .disabled(viewModel.continueButtonDisabled)
++        .disabled(clayMacroReviewing || viewModel.continueButtonDisabled)
+     }
+     
+     private var continueActionButton: some View {
+         Button(action: viewModel.continueToBolus) {
+             Text("Continue", comment: "Button label for continue")
+         }
+         .buttonStyle(ActionButtonStyle())
+         .padding()
+-        .disabled(viewModel.continueButtonDisabled)
++        .disabled(clayMacroReviewing || viewModel.continueButtonDisabled)
+     }
+     
+ }
+ 
