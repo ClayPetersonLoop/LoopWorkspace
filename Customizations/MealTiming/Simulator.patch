@@ -4,7 +4,7 @@
      }
      
      @State private var pluginPicker: Destination.PluginPicker?
-+    #if DEBUG && targetEnvironment(simulator)
++    #if DEBUG
 +    @AppStorage("ClayAll.timingPreview") private var clayTimingPreview = false
 +    #endif
      @State private var alert: Destination.Alert?
@@ -14,8 +14,8 @@
                      }
                  }
                  Group {
-+                    #if DEBUG && targetEnvironment(simulator)
-+                    if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
++                    #if DEBUG
++                    if ClayTimingGate.allowed && viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
 +                        Section {
 +                            Toggle("Meal timing adjustment", isOn: $clayTimingPreview)
 +                            if clayTimingPreview {
@@ -33,22 +33,42 @@
                      }
 --- a/Loop/Loop/Views/BolusEntryView.swift
 +++ b/Loop/Loop/Views/BolusEntryView.swift
-@@ -24,6 +24,9 @@
+@@ -14,6 +14,19 @@
+ import LoopUI
+ 
+ 
++#if DEBUG
++enum ClayTimingGate {
++    static var allowed: Bool {
++        #if targetEnvironment(simulator)
++        return true
++        #else
++        guard let id = Bundle.main.bundleIdentifier else { return false }
++        return id == "org.claypeterson.burner.clayall" || id == "org.claypeterson.burner.clayall.Loop"
++        #endif
++    }
++}
++#endif
++
+ struct BolusEntryView: View {
+     @AppStorage("ClayDisplay.advanceMeal") private var showAdvanceMeal = false
+     @EnvironmentObject private var displayGlucosePreference: DisplayGlucosePreference
+@@ -25,6 +38,9 @@
  
      @State private var enteredBolusString = ""
  
-+    #if DEBUG && targetEnvironment(simulator)
++    #if DEBUG
 +    @AppStorage("ClayAll.timingPreview") private var clayTimingPreview = false
 +    #endif
      @State private var isInteractingWithChart = false
      @State private var editedBolusAmount = false
  
-@@ -34,6 +37,18 @@
+@@ -35,6 +51,18 @@
      }
  
      var body: some View {
-+        #if DEBUG && targetEnvironment(simulator)
-+        if clayTimingPreview && viewModel.carbEntryChange != nil {
++        #if DEBUG
++        if ClayTimingGate.allowed && clayTimingPreview && viewModel.carbEntryChange != nil {
 +            ClayTimingPreview()
 +        } else {
 +            standardBolusContent
@@ -62,11 +82,11 @@
          VStack(spacing: 0) {
              List {
                  self.chartSection
-@@ -494,6 +509,90 @@
+@@ -503,6 +531,90 @@
      }
  }
  
-+#if DEBUG && targetEnvironment(simulator)
++#if DEBUG
 +// UI fixtures only. No access to the bolus view model, stores or pump.
 +private struct ClayTimingTrial {
 +    enum Scenario: String, CaseIterable {
