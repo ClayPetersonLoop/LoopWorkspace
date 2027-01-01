@@ -1,5 +1,199 @@
+diff --git a/Loop/Loop/Views/SettingsView.swift b/Loop/Loop/Views/SettingsView.swift
+index 9a0fb62..26b1198 100644
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -79,7 +79,24 @@ struct SettingsView: View {
+         NavigationView {
+             List {
+                 Group {
++                    deviceSettingsSection
+                     loopSection
++                    if versionUpdateViewModel.softwareUpdateAvailable {
++                        softwareUpdateSection
++                    }
++                    if viewModel.pumpManagerSettingsViewModel.isSetUp() {
++                        therapySection
++                    }
++                    presetsSection
++                    if FeatureFlags.allowExperimentalFeatures {
++                        favoriteFoodsSection
++                    }
++                    algorithmSection
++                    if viewModel.pumpManagerSettingsViewModel.isSetUp() && FeatureFlags.allowAlgorithmExperiments {
++                        Section(header: SectionHeader(label: "Experimental")) {
++                            algorithmExperimentsSection
++                        }
++                    }
+                     #if DEBUG && targetEnvironment(simulator)
+                     if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
+                         Section {
+@@ -89,26 +106,20 @@ struct SettingsView: View {
+                         }
+                     }
+                     #endif
+-                    if versionUpdateViewModel.softwareUpdateAvailable {
+-                        softwareUpdateSection
+-                    }
+-                    if FeatureFlags.dosingStrategySelectionEnabled {
+-                        dosingStrategySection
+-                    }
+-                    alertManagementSection
+-                    statisticsSection
++                }
++                Group {
+                     if viewModel.pumpManagerSettingsViewModel.isSetUp() {
+-                        therapySection
+-                    }
+-                    presetsSection
+-                    deviceSettingsSection
+-                    healthAccessSection
+-                    if FeatureFlags.allowExperimentalFeatures {
+-                        favoriteFoodsSection
++                        profilesSection
+                     }
++                    alertManagementSection
+                     if FeatureFlags.allowExperimentalFeatures {
+                         preferencesSection
+                     }
++                    Section(header: SectionHeader(label: "Logging")) {
++                        NavigationLink("Feature diagnostics") { ClayTracePanel() }
++                    }
++                    statisticsSection
++                    healthAccessSection
+                     if (viewModel.pumpManagerSettingsViewModel.isTestingDevice || viewModel.cgmManagerSettingsViewModel.isTestingDevice) && viewModel.showDeleteTestData {
+                         deleteDataSection
+                     }
+@@ -226,20 +237,7 @@ extension SettingsView {
+     }
+     
+     private var loopSection: some View {
+-        Section(
+-            header: Group {
+-                if isInvestigationalDevice {
+-                    Text(Image(systemName: "exclamationmark.triangle.fill"))
+-                        .foregroundColor(guidanceColors.warning) +
+-                    Text(" ") +
+-                    Text("CAUTION - Investigational device. Limited by Federal (or United States) law to investigational use.")
+-                }
+-            }
+-            .font(.footnote)
+-            .textCase(nil)
+-            .foregroundColor(.primary)
+-            .padding(.bottom, 6)
+-        ) {
++        Section {
+             ConfirmationToggle(
+                 isOn: closedLoopToggleState,
+                 confirmOn: false,
+@@ -285,18 +283,28 @@ extension SettingsView {
+         }
+     }
+ 
+-    private var dosingStrategySection: some View {
+-        Section(header: SectionHeader(label: NSLocalizedString("Dosing Strategy", comment: "The title of the Dosing Strategy section in settings"))) {
+-            
+-            NavigationLink(destination: DosingStrategySelectionView(automaticDosingStrategy: $viewModel.automaticDosingStrategy))
+-            {
+-                HStack {
+-                    Text(viewModel.automaticDosingStrategy.title)
++    @ViewBuilder
++    private var algorithmSection: some View {
++        let showLock = viewModel.pumpManagerSettingsViewModel.isSetUp() && FeatureFlags.allowAlgorithmExperiments
++        if FeatureFlags.dosingStrategySelectionEnabled || showLock {
++            Section(header: SectionHeader(label: "Algorithm")) {
++                if FeatureFlags.dosingStrategySelectionEnabled {
++                    NavigationLink(destination: DosingStrategySelectionView(automaticDosingStrategy: $viewModel.automaticDosingStrategy)) {
++                        VStack(alignment: .leading) {
++                            Text("Dosing Strategy")
++                            Text(viewModel.automaticDosingStrategy.title).foregroundColor(.secondary)
++                        }
++                    }
++                }
++                if showLock {
++                    NavigationLink(destination: AlgorithmBasalLockDestination()) {
++                        Label("Basal Lock", systemImage: "lock")
++                    }
+                 }
+             }
+         }
+     }
+-    
++
+     @ViewBuilder
+     private var alertWarning: some View {
+         if viewModel.alertPermissionsChecker.showWarning || viewModel.alertPermissionsChecker.notificationCenterSettings.scheduledDeliveryEnabled {
+@@ -313,7 +321,7 @@ extension SettingsView {
+     }
+ 
+     private var alertManagementSection: some View {
+-        Section {
++        Section(header: SectionHeader(label: "Display")) {
+             NavigationLink(destination: AlertManagementView(checker: viewModel.alertPermissionsChecker, alertMuter: viewModel.alertMuter, glucoseAlertManager: viewModel.deviceManager?.glucoseAlertManager, alertStore: viewModel.deviceManager?.alertManager?.alertStore)) {
+                 LargeButton(
+                     action: {},
+@@ -490,7 +498,7 @@ extension SettingsView {
+     }
+ 
+     private var therapySection: some View {
+-        Section {
++        Section(header: SectionHeader(label: "Therapy")) {
+             NavigationLink(destination: therapySettingsView) {
+                 LargeButton(action: {},
+                             includeArrow: false,
+@@ -500,20 +508,20 @@ extension SettingsView {
+                 .accessibilityIdentifier("button_TherapySettings")
+             }
+ 
++            ForEach(pluginMenuItems.filter {$0.section == .configuration}) { item in
++                item.view
++            }
++        }
++    }
++
++    private var profilesSection: some View {
++        Section(header: SectionHeader(label: "Profiles")) {
+             LargeButton(action: { sheet = .profiles },
+                         includeArrow: true,
+                         imageView: Image(systemName: "person.2.crop.square.stack").font(.system(size: 28, weight: .semibold)).foregroundColor(.accentColor),
+                         label: NSLocalizedString("Profiles", comment: "Title text for button to Profiles"),
+                         descriptiveText: String(format: NSLocalizedString("Active: %1$@", comment: "Descriptive text for Profiles (1: active profile name)"), TherapyProfiles.activeName(viewModel.therapySettings().activeProfileName)))
+                 .accessibilityIdentifier("button_Profiles")
+-
+-            ForEach(pluginMenuItems.filter {$0.section == .configuration}) { item in
+-                item.view
+-            }
+-
+-            if FeatureFlags.allowAlgorithmExperiments {
+-                algorithmExperimentsSection
+-            }
+         }
+     }
+ 
+@@ -538,7 +546,21 @@ extension SettingsView {
+     }
+ 
+     private var deviceSettingsSection: some View {
+-        Section(header: SectionHeader(label: NSLocalizedString("Devices", comment: ""))) {
++        Section(
++            header: VStack(alignment: .leading) {
++                if isInvestigationalDevice {
++                    Text(Image(systemName: "exclamationmark.triangle.fill"))
++                        .foregroundColor(guidanceColors.warning) +
++                    Text(" ") +
++                    Text("CAUTION - Investigational device. Limited by Federal (or United States) law to investigational use.")
++                }
++                SectionHeader(label: "Devices")
++            }
++            .font(.footnote)
++            .textCase(nil)
++            .foregroundColor(.primary)
++            .padding(.bottom, 6)
++        ) {
+             pumpSection
+                 .accessibilityIdentifier("settingsViewInsulinPump")
+             
 diff --git a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
-index d9d0234..c2405b7 100644
+index d9d0234..887ebc2 100644
 --- a/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
 +++ b/Loop/Loop/Views/SettingsView+algorithmExperimentsSection.swift
 @@ -18,7 +18,7 @@ extension SettingsView {
@@ -11,15 +205,12 @@ index d9d0234..c2405b7 100644
                      .resizable()
                      .aspectRatio(contentMode: .fit)
                      .fontWeight(.semibold)
-@@ -27,9 +27,9 @@ extension SettingsView {
-                     .frame(width: 60, height: 60)
-                     .accessibilityHidden(true)
+@@ -29,7 +29,7 @@ extension SettingsView {
                  VStack(alignment: .leading) {
--                    Text(NSLocalizedString("Algorithm Experiments", comment: "The title of the Algorithm Experiments section in settings"))
-+                    Text(NSLocalizedString("Algorithm", comment: "The title of the Algorithm Experiments section in settings"))
+                     Text(NSLocalizedString("Algorithm Experiments", comment: "The title of the Algorithm Experiments section in settings"))
                          .foregroundColor(.primary)
 -                    DescriptiveText(label: NSLocalizedString("Optional Algorithm Changes", comment: "Subtitle for the Algorithm Experiments settings row"))
-+                    DescriptiveText(label: NSLocalizedString("Basal Lock and experiments", comment: "Subtitle for the Algorithm Experiments settings row"))
++                    DescriptiveText(label: NSLocalizedString("Dosing and correction experiments", comment: "Subtitle for the Algorithm Experiments settings row"))
                  }
              }
              .padding(.vertical, 10)
@@ -35,7 +226,7 @@ index d9d0234..c2405b7 100644
 +    }
 +}
 +
-+private struct AlgorithmBasalLockDestination: View {
++struct AlgorithmBasalLockDestination: View {
 +    @Environment(\.presentationMode) private var presentation
 +    @StateObject private var model = PreferencesViewModel(preferencesProvider: Preferences.shared)
 +
@@ -45,7 +236,7 @@ index d9d0234..c2405b7 100644
      }
  }
  
-@@ -65,37 +72,35 @@ public struct ExperimentsSettingsView: View {
+@@ -65,37 +72,30 @@ public struct ExperimentsSettingsView: View {
      var automaticDosingStrategy: AutomaticDosingStrategy
  
      public var body: some View {
@@ -61,15 +252,11 @@ index d9d0234..c2405b7 100644
 -                VStack(alignment: .leading, spacing: 12) {
 -                    Text(NSLocalizedString("Algorithm Experiments are optional modifications to the Loop Algorithm. These modifications are less tested than the standard Loop Algorithm, so please use carefully.", comment: "Algorithm Experiments description."))
 -                    Text(NSLocalizedString("In future versions of Loop these experiments may change, end up as standard parts of the Loop Algorithm, or be removed from Loop entirely. Please follow along in the Loop Zulip chat to stay informed of possible changes to these features.", comment: "Algorithm Experiments description second paragraph."))
-+        List {
-+            Section(header: Text("Delivery limits")) {
-+                NavigationLink(destination: AlgorithmBasalLockDestination()) {
-+                    Label("Basal Lock", systemImage: "lock")
-                 }
+-                }
 -                .foregroundColor(.secondary)
 -
 -                Divider()
-+            }
++        List {
 +            Section {
 +                Label("Experiments can change insulin delivery and have had less testing than standard Loop.", systemImage: "exclamationmark.triangle")
 +                    .font(.subheadline)
@@ -101,7 +288,7 @@ index d9d0234..c2405b7 100644
                  NavigationLink(destination: IntegralRetrospectiveCorrectionSelectionView(isIntegralRetrospectiveCorrectionEnabled: $isIntegralRetrospectiveCorrectionEnabled)) {
                      ExperimentRow(
                          name: NSLocalizedString("Integral Retrospective Correction", comment: "Title of integral retrospective correction experiment"),
-@@ -106,14 +111,17 @@ public struct ExperimentsSettingsView: View {
+@@ -106,14 +106,17 @@ public struct ExperimentsSettingsView: View {
                          name: NSLocalizedString("Negative Insulin Damper", comment: "Title of negative insulin damper experiment"),
                          enabled: isNegativeInsulinDamperEnabled)
                  }
@@ -121,7 +308,7 @@ index d9d0234..c2405b7 100644
 +            }
          }
 +        .listStyle(InsetGroupedListStyle())
-+        .navigationTitle("Algorithm")
++        .navigationTitle("Algorithm Experiments")
          .navigationBarTitleDisplayMode(.inline)
      }
  }
