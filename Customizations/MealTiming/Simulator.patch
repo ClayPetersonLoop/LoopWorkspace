@@ -1,0 +1,155 @@
+--- a/Loop/Loop/Views/SettingsView.swift
++++ b/Loop/Loop/Views/SettingsView.swift
+@@ -61,6 +61,9 @@
+     }
+     
+     @State private var pluginPicker: Destination.PluginPicker?
++    #if DEBUG && targetEnvironment(simulator)
++    @AppStorage("ClayAll.timingPreview") private var clayTimingPreview = false
++    #endif
+     @State private var alert: Destination.Alert?
+     @State private var sheet: Destination.Sheet?
+     @State private var pluginSelection: (() -> Void)?
+@@ -114,6 +117,20 @@
+                     }
+                 }
+                 Group {
++                    #if DEBUG && targetEnvironment(simulator)
++                    if viewModel.pumpManagerSettingsViewModel.isTestingDevice && viewModel.cgmManagerSettingsViewModel.isTestingDevice {
++                        Section {
++                            Toggle("Meal timing adjustment", isOn: $clayTimingPreview)
++                            if clayTimingPreview {
++                                NavigationLink("Test Accept / Decline") { ClayTimingPreview() }
++                            }
++                        } header: {
++                            Text("Simulated meal bolus")
++                        } footer: {
++                            Text("Replaces meal bolus with a sample screen. No saving or delivery.")
++                        }
++                    }
++                    #endif
+                     if viewModel.servicesViewModel.showServices {
+                         servicesSection
+                     }
+--- a/Loop/Loop/Views/BolusEntryView.swift
++++ b/Loop/Loop/Views/BolusEntryView.swift
+@@ -24,6 +24,9 @@
+ 
+     @State private var enteredBolusString = ""
+ 
++    #if DEBUG && targetEnvironment(simulator)
++    @AppStorage("ClayAll.timingPreview") private var clayTimingPreview = false
++    #endif
+     @State private var isInteractingWithChart = false
+     @State private var editedBolusAmount = false
+ 
+@@ -34,6 +37,18 @@
+     }
+ 
+     var body: some View {
++        #if DEBUG && targetEnvironment(simulator)
++        if clayTimingPreview && viewModel.carbEntryChange != nil {
++            ClayTimingPreview()
++        } else {
++            standardBolusContent
++        }
++        #else
++        standardBolusContent
++        #endif
++    }
++
++    private var standardBolusContent: some View {
+         VStack(spacing: 0) {
+             List {
+                 self.chartSection
+@@ -494,6 +509,90 @@
+     }
+ }
+ 
++#if DEBUG && targetEnvironment(simulator)
++// UI fixtures only. No access to the bolus view model, stores or pump.
++private struct ClayTimingTrial {
++    enum Scenario: String, CaseIterable {
++        case later = "Later"
++        case earlier = "Earlier"
++        case low = "Predicted low"
++        case unavailable = "No match"
++    }
++    let scenario: Scenario
++    let bolusMinute = 17 * 60 + 45
++    let carbs = 40
++    let original: Int
++    private(set) var meal: Int
++    private(set) var accepted: Bool?
++    var proposal: Int? {
++        switch scenario {
++        case .later, .earlier: return 18 * 60 + 20
++        case .low, .unavailable: return nil
++        }
++    }
++
++    init(_ scenario: Scenario) {
++        self.scenario = scenario
++        let planned = scenario == .earlier ? 18 * 60 + 45 : 18 * 60
++        original = planned
++        meal = planned
++    }
++
++    mutating func decide(_ accept: Bool) {
++        guard accepted == nil, let proposed = proposal else { return }
++        meal = accept ? proposed : original
++        accepted = accept
++    }
++
++    func clock(_ minutes: Int) -> String {
++        String(format: "%d:%02d PM", minutes / 60 - 12, minutes % 60)
++    }
++}
++
++struct ClayTimingPreview: View {
++    @State private var trial = ClayTimingTrial(.later)
++
++    var body: some View {
++        List {
++            Section {
++                Text("Simulation only • Sample meal").bold()
++                Text("Fictional times and peaks. No meal or insulin will be saved.")
++                    .font(.footnote)
++                Picker("Example", selection: Binding(
++                    get: { trial.scenario },
++                    set: { trial = ClayTimingTrial($0) }
++                )) {
++                    ForEach(ClayTimingTrial.Scenario.allCases, id: \.self) { item in
++                        Text(item.rawValue).tag(item)
++                    }
++                }
++                Text("Bolus fixed at \(trial.clock(trial.bolusMinute))")
++                Text("\(trial.carbs) g meal • \(trial.clock(trial.meal))")
++            }
++            Section {
++                if let choice = trial.accepted {
++                    Text(choice ? "Timing accepted" : "Original time kept").bold()
++                    Text("Sample meal at \(trial.clock(trial.meal))")
++                    Button("Reset example") { trial = ClayTimingTrial(trial.scenario) }
++                } else if let time = trial.proposal {
++                    Text("Original peak • \(trial.scenario == .earlier ? 168 : 194) mg/dL")
++                    Text(trial.clock(time)).font(.largeTitle.bold())
++                    Text(time < trial.original ? "25 min earlier" : "20 min later")
++                    Text("Example peak • 176 mg/dL")
++                    Button("Accept meal timing") { trial.decide(true) }
++                    Button("Decline") { trial.decide(false) }
++                } else {
++                    Text(trial.scenario == .low
++                         ? "Predicted low • Timing change unavailable"
++                         : "No matching time in this example")
++                }
++            }
++        }
++        .navigationTitle("Meal Bolus · Test")
++    }
++}
++#endif
++
+ struct LabeledQuantity: View {
+     var label: Text
+     var quantity: LoopQuantity?
