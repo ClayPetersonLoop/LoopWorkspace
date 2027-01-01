@@ -25,3 +25,8 @@ git apply --check "Customizations/ContinuousSuspend.patch"
 git apply "Customizations/ContinuousSuspend.patch"
 git apply --check "Customizations/BolusNotices.patch"
 git apply "Customizations/BolusNotices.patch"
+if [[ "$(cat Customizations/lane.txt)" == Testing ]]; then
+    git apply --check Customizations/MealTiming/Simulator.patch
+    git apply Customizations/MealTiming/Simulator.patch
+    git apply --reverse --check Customizations/MealTiming/Simulator.patch
+fi
