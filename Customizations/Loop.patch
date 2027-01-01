@@ -4931,3 +4931,67 @@ index 0000000..e69de29
 diff --git a/negative_insulin.loopcustomization b/negative_insulin.loopcustomization
 new file mode 100644
 index 0000000..e69de29
+diff --git a/LoopKit/LoopKit/InsulinKit/ExponentialInsulinModelPreset.swift b/LoopKit/LoopKit/InsulinKit/ExponentialInsulinModelPreset.swift
+--- a/LoopKit/LoopKit/InsulinKit/ExponentialInsulinModelPreset.swift
++++ b/LoopKit/LoopKit/InsulinKit/ExponentialInsulinModelPreset.swift
+@@ -21,45 +21,45 @@
+     public var actionDuration: TimeInterval {
+         switch self {
+         case .rapidActingAdult:
+-            return .minutes(360)
++            return .minutes(330)
+         case .rapidActingChild:
+-            return .minutes(360)
++            return .minutes(330)
+         case .fiasp:
+-            return .minutes(360)
++            return .minutes(330)
+         case .lyumjev:
+-            return .minutes(360)
++            return .minutes(330)
+         case .afrezza:
+-            return .minutes(300)
++            return .minutes(330)
+         }
+     }
+ 
+     public var peakActivity: TimeInterval {
+         switch self {
+         case .rapidActingAdult:
+-            return .minutes(75)
++            return .minutes(70)
+         case .rapidActingChild:
+-            return .minutes(65)
++            return .minutes(75)
+         case .fiasp:
+-            return .minutes(55)
++            return .minutes(70)
+         case .lyumjev:
+-            return .minutes(55)
++            return .minutes(65)
+         case.afrezza:
+-            return .minutes(29)
++            return .minutes(55)
+         }
+     }
+ 
+     public var delay: TimeInterval {
+         switch self {
+         case .rapidActingAdult:
+-            return .minutes(10)
++            return .minutes(15)
+         case .rapidActingChild:
+-            return .minutes(10)
++            return .minutes(19)
+         case .fiasp:
+-            return .minutes(10)
++            return .minutes(17)
+         case .lyumjev:
+-            return .minutes(10)
++            return .minutes(15)
+         case.afrezza:
+-            return .minutes(10)
++            return .minutes(12)
+         }
+     }
+     
