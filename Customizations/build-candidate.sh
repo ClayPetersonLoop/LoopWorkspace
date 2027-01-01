@@ -32,7 +32,7 @@ if [[ "$lane" == Testing ]]; then
         test -r "$macro/Macro.swift" && test -r "$macro/MacroPanel.swift" || exit 1
         git apply "$macro/Simulator.patch"
         {
-            printf '\n#if DEBUG && targetEnvironment(simulator)\n'
+            printf '\n#if DEBUG\n'
             cat "$macro/Macro.swift"
             printf '\n'
             cat "$macro/MacroPanel.swift"
