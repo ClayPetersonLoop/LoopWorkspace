@@ -1,0 +1,32 @@
+diff --git a/LoopConfigOverride.xcconfig b/LoopConfigOverride.xcconfig
+--- a/LoopConfigOverride.xcconfig
++++ b/LoopConfigOverride.xcconfig
+@@ -14,6 +14,6 @@
+ //LOOP_LOCAL_CACHE_DURATION_DAYS = 90
+ 
+ // Features
+-SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) EXPERIMENTAL_FEATURES_ENABLED SIMULATORS_ENABLED ALLOW_ALGORITHM_EXPERIMENTS DEBUG_FEATURES_ENABLED
++SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) EXPERIMENTAL_FEATURES_ENABLED SIMULATORS_ENABLED ALLOW_ALGORITHM_EXPERIMENTS DEBUG_FEATURES_ENABLED DOSING_STRATEGY_SELECTION_DISABLED
+ 
+ // Put your team id here for signing
+diff --git a/Loop/Loop/Managers/LoopAppManager.swift b/Loop/Loop/Managers/LoopAppManager.swift
+--- a/Loop/Loop/Managers/LoopAppManager.swift
++++ b/Loop/Loop/Managers/LoopAppManager.swift
+@@ -499,7 +499,7 @@
+         analyticsServicesManager.stateProvider = { [settingsManager = settingsManager!] in
+             AnalyticsState(
+                 closedLoop: settingsManager.dosingEnabled,
+-                dosingStrategy: settingsManager.loopSettings.automaticDosingStrategy.analyticsValue,
++                dosingStrategy: (FeatureFlags.dosingStrategySelectionEnabled ? settingsManager.loopSettings.automaticDosingStrategy : .automaticBolus).analyticsValue,
+                 integralRetrospectiveCorrection: UserDefaults.standard.integralRetrospectiveCorrectionEnabled,
+                 glucoseBasedPartialApplication: UserDefaults.standard.glucoseBasedApplicationFactorEnabled,
+                 guardAndRunway: UserDefaults.standard.guardAndRunwayEnabled,
+@@ -607,7 +607,7 @@
+                                           servicesViewModel: servicesViewModel,
+                                           therapySettings: { [weak self] in self?.settingsManager.therapySettings ?? TherapySettings() },
+                                           initialDosingEnabled: self.settingsManager.settings.dosingEnabled,
+-                                          automaticDosingStrategy: self.settingsManager.settings.automaticDosingStrategy,
++                                          automaticDosingStrategy: loopDataManager.currentDosingStrategy,
+                                           lastLoopCompletion: loopDataManager.$lastLoopCompleted,
+                                           mostRecentGlucoseDataDate: loopDataManager.$publishedMostRecentGlucoseDataDate,
+                                           mostRecentPumpDataDate: loopDataManager.$publishedMostRecentPumpDataDate,
