@@ -22,8 +22,15 @@ if ! git apply --reverse --check "$overlay" 2>/dev/null; then
     fi
     git apply --check "$overlay"
     git apply "$overlay"
+    git apply --check Customizations/CompareProfiles.patch
+    git apply Customizations/CompareProfiles.patch
 fi
 git apply --reverse --check "$overlay"
+# Never silently build an older prepared checkout without the profile tools.
+if ! git apply --reverse --check Customizations/CompareProfiles.patch; then
+    echo "Profile tools missing or modified. Prepare a fresh recursive checkout." >&2
+    exit 1
+fi
 case "${1:-build}" in
   prepare) echo "Prepared $lane. Open LoopWorkspace.xcworkspace." ;;
   build)

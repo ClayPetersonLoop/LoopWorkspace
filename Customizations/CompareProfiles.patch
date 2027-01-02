@@ -1,0 +1,359 @@
+diff --git a/LoopKit/LoopKitTests/TherapyProfileUITests.swift b/LoopKit/LoopKitTests/TherapyProfileUITests.swift
+index ec7efa6..4e305be 100644
+--- a/LoopKit/LoopKitTests/TherapyProfileUITests.swift
++++ b/LoopKit/LoopKitTests/TherapyProfileUITests.swift
+@@ -11,6 +11,60 @@ import XCTest
+ 
+ final class TherapyProfileUITests: XCTestCase {
+ 
++    private func exportFixture() -> ClayProfileExport {
++        typealias E = ClayProfileExport
++        let rate = E.Schedule(unit: "U/h", timeZone: "UTC", items: [.init(startSeconds: 0, value: 0.12345678912)])
++        let ratio = E.Schedule(unit: "g/U", timeZone: "UTC", items: [.init(startSeconds: 0, value: 10)])
++        let sensitivity = E.Schedule(unit: "mg/dL/U", timeZone: "UTC", items: [.init(startSeconds: 0, value: 55)])
++        let target = E.Schedule(unit: "mmol/L", timeZone: "Europe/London", items: [.init(startSeconds: 0, value: 5, upper: 6)])
++        let other = E.Schedule(unit: "U/h", timeZone: "UTC", items: [.init(startSeconds: 0, value: 1),
++                                                                    .init(startSeconds: 21600, value: 1.5)])
++        let name = "=A1,\"Café\""
++        return E(exportedAtUTC: "2026-12-31T00:00:00Z", appVersion: "1", build: "42", activeProfile: "Default",
++                 profiles: [.init(name: "Default", basal: rate, carbRatio: ratio, sensitivity: sensitivity, target: target),
++                            .init(name: name, basal: other, carbRatio: ratio, sensitivity: sensitivity, target: target)],
++                 switchTimeZone: "America/Chicago",
++                 weeklySwitches: [.init(profile: name, weekdaySundayIsOne: 7, startSeconds: 0, paused: true),
++                                  .init(profile: "Default", weekdaySundayIsOne: 2, startSeconds: 3600, paused: false)])
++    }
++
++    func testProfileExportCSV() {
++        let csv = String(decoding: exportFixture().csv(), as: UTF8.self)
++        let lines = csv.components(separatedBy: "\r\n")
++        XCTAssertEqual(lines.count, 8)
++        XCTAssertTrue(lines[1].contains("\"Default\",\"true\",\"00:00:00\",\"06:00:00\",\"0.12345678912\""))
++        XCTAssertTrue(lines[2].contains("\"'=A1,\"\"Café\"\"\",\"false\""))
++        XCTAssertTrue(lines[4].contains("\"06:00:00\",\"24:00:00\",\"1.5\""))
++        XCTAssertTrue(lines[5].contains("\"7\",\"true\",\"America/Chicago\""))
++        XCTAssertTrue(lines[6].contains("\"2\",\"false\",\"America/Chicago\""))
++    }
++
++    func testProfileExportJSON() throws {
++        let data = try exportFixture().json()
++        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
++        XCTAssertEqual(object["activeProfile"] as? String, "Default")
++        let profiles = try XCTUnwrap(object["profiles"] as? [[String: Any]])
++        XCTAssertEqual(profiles.last?["name"] as? String, "=A1,\"Café\"")
++        let basal = try XCTUnwrap(profiles.first?["basal"] as? [String: Any])
++        XCTAssertEqual((basal["items"] as? [[String: Any]])?.count, 1)
++        let switches = try XCTUnwrap(object["weeklySwitches"] as? [[String: Any]])
++        XCTAssertEqual(switches.first?["paused"] as? Bool, true)
++        XCTAssertEqual(switches.last?["startSeconds"] as? Int, 3600)
++    }
++
++    func testSingleProfileExportWithoutSwitches() throws {
++        let source = exportFixture()
++        let only = try XCTUnwrap(source.profiles.first)
++        let one = ClayProfileExport(exportedAtUTC: source.exportedAtUTC, appVersion: "1", build: "42",
++                                    activeProfile: only.name, profiles: [only],
++                                    switchTimeZone: source.switchTimeZone, weeklySwitches: [])
++        let csv = String(decoding: one.csv(), as: UTF8.self)
++        XCTAssertEqual(csv.components(separatedBy: "\r\n").count, 3)
++        XCTAssertTrue(csv.contains("\"00:00:00\",\"24:00:00\""))
++        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: one.json()) as? [String: Any])
++        XCTAssertEqual((json["weeklySwitches"] as? [Any])?.count, 0)
++    }
++
+     private let timeZone = TimeZone(secondsFromGMT: 0)!
+     private let increments = PumpSupportedIncrements(basalRates: (0...600).map { (Double($0) * 5).rounded() / 100 },
+                                                      bolusVolumes: [1], maximumBolusVolumes: [10], maximumBasalScheduleEntryCount: 24)
+diff --git a/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift b/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift
+index ff3df62..d1462bf 100644
+--- a/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift	
++++ b/LoopKit/LoopKitUI/Views/Settings Editors/TherapyProfilesView.swift	
+@@ -8,6 +8,263 @@
+ import Foundation
+ import LoopKit
+ import SwiftUI
++import UniformTypeIdentifiers
++import CoreTransferable
++
++/// Immutable review data. No references to the delegate, settings store or pump.
++struct ClayProfileExport: Encodable {
++    struct Point: Encodable {
++        let startSeconds: TimeInterval
++        let value: Double
++        var upper: Double? = nil
++    }
++
++    struct Schedule: Encodable {
++        let unit: String
++        let timeZone: String
++        let items: [Point]
++
++        func at(_ seconds: TimeInterval) -> Point? {
++            items.last { $0.startSeconds <= seconds } ?? items.last
++        }
++    }
++
++    struct Profile: Encodable {
++        let name: String
++        let basal: Schedule
++        let carbRatio: Schedule
++        let sensitivity: Schedule
++        let target: Schedule
++    }
++
++    struct Switch: Encodable {
++        let profile: String
++        let weekdaySundayIsOne: Int
++        let startSeconds: TimeInterval
++        let paused: Bool
++    }
++
++    let schemaVersion = 1
++    let exportedAtUTC: String
++    let appVersion: String
++    let build: String
++    let activeProfile: String
++    let profiles: [Profile]
++    let switchTimeZone: String
++    let weeklySwitches: [Switch]
++
++    func json() throws -> Data {
++        let encoder = JSONEncoder()
++        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
++        return try encoder.encode(self)
++    }
++
++    // Quoting alone does not prevent spreadsheet formulas in a profile name.
++    private func field(_ raw: String) -> String {
++        let first = raw.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters)).first
++        let unsafe = first.map { "=+-@＝＋－＠".contains($0) } ?? false
++        let text = (unsafe ? "'" : "") + raw
++        return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
++    }
++
++    private func clock(_ seconds: TimeInterval) -> String {
++        let s = Int(seconds)
++        return String(format: "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
++    }
++
++    func csv() -> Data {
++        let header = ["record","profile","active","start_local","end_local","basal_U_per_h","basal_zone",
++                      "carb_ratio","carb_unit","carb_zone","sensitivity","sensitivity_unit","sensitivity_zone",
++                      "target_low","target_high","target_unit","target_zone","weekday_sun_1","paused",
++                      "switch_zone","exported_at_utc","app_version","build"]
++        var rows = [header]
++        let metadata = [switchTimeZone, exportedAtUTC, appVersion, build]
++        let schedules = profiles.flatMap { [$0.basal, $0.carbRatio, $0.sensitivity, $0.target] }
++        let times = Set(schedules.flatMap { $0.items.map(\.startSeconds) } + [0, 86400]).sorted()
++        func number(_ value: Double?) -> String { value.map { String($0) } ?? "" }
++        for (start, end) in zip(times, times.dropFirst()) {
++            for p in profiles {
++                let target = p.target.at(start)
++                var row = ["interval", p.name, String(p.name == activeProfile), clock(start), clock(end)]
++                row += [number(p.basal.at(start)?.value), p.basal.timeZone]
++                for schedule in [p.carbRatio, p.sensitivity] {
++                    row += [number(schedule.at(start)?.value), schedule.unit, schedule.timeZone]
++                }
++                row += [number(target?.value), number(target?.upper), p.target.unit, p.target.timeZone, "", ""]
++                rows.append(row + metadata)
++            }
++        }
++        for entry in weeklySwitches {
++            var row = ["switch", entry.profile, "", clock(entry.startSeconds)]
++            row += Array(repeating: "", count: 13)
++            row += [String(entry.weekdaySundayIsOne), String(entry.paused)]
++            rows.append(row + metadata)
++        }
++        return Data(rows.map { $0.map(field).joined(separator: ",") + "\r\n" }.joined().utf8)
++    }
++}
++
++extension ClayProfileExport {
++    @MainActor
++    static func snapshot(_ model: TherapyProfilesViewModel) -> Self {
++        func glucose(_ unit: LoopUnit) -> String {
++            unit.unitString.hasPrefix("mmol") ? "mmol/L" : "mg/dL"
++        }
++        let profiles = model.profiles.map { p -> Profile in
++            let b = p.basalRateSchedule
++            let c = p.carbRatioSchedule
++            let i = p.insulinSensitivitySchedule
++            let g = p.glucoseTargetRangeSchedule
++            return Profile(name: p.name,
++                basal: Schedule(unit: "U/h", timeZone: b.timeZone.identifier,
++                                items: b.items.map { Point(startSeconds: $0.startTime, value: $0.value) }),
++                carbRatio: Schedule(unit: "g/U", timeZone: c.timeZone.identifier,
++                                    items: c.items.map { Point(startSeconds: $0.startTime, value: $0.value) }),
++                sensitivity: Schedule(unit: glucose(i.unit) + "/U", timeZone: i.timeZone.identifier,
++                                      items: i.items.map { Point(startSeconds: $0.startTime, value: $0.value) }),
++                target: Schedule(unit: glucose(g.unit), timeZone: g.timeZone.identifier,
++                                 items: g.items.map { Point(startSeconds: $0.startTime, value: $0.value.minValue,
++                                                           upper: $0.value.maxValue) }))
++        }
++        return Self(exportedAtUTC: ISO8601DateFormatter().string(from: Date()),
++                    appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
++                    build: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "",
++                    activeProfile: model.activeProfileName, profiles: profiles,
++                    switchTimeZone: model.scheduleTimeZone.identifier,
++                    weeklySwitches: model.scheduledSwitchesAsWeek.map {
++                        Switch(profile: $0.profileName, weekdaySundayIsOne: $0.weekday,
++                               startSeconds: $0.time, paused: $0.paused)
++                    })
++    }
++}
++
++private struct ClayProfileCSV: Transferable {
++    let snapshot: ClayProfileExport
++    static var transferRepresentation: some TransferRepresentation {
++        DataRepresentation(exportedContentType: .commaSeparatedText) { (item: Self) in
++            item.snapshot.csv()
++        }.suggestedFileName("Loop-Profiles.csv")
++    }
++}
++
++private struct ClayProfileJSON: Transferable {
++    let snapshot: ClayProfileExport
++    static var transferRepresentation: some TransferRepresentation {
++        DataRepresentation(exportedContentType: .json) { (item: Self) in
++            try item.snapshot.json()
++        }.suggestedFileName("Loop-Profiles.json")
++    }
++}
++
++private struct ClayProfileExportView: View {
++    @ObservedObject var model: TherapyProfilesViewModel
++
++    var body: some View {
++        let snapshot = ClayProfileExport.snapshot(model)
++        List {
++            Section {
++                ShareLink(item: ClayProfileCSV(snapshot: snapshot), preview: SharePreview("Loop-Profiles.csv")) {
++                    Label("Share CSV", systemImage: "tablecells")
++                }
++                ShareLink(item: ClayProfileJSON(snapshot: snapshot), preview: SharePreview("Loop-Profiles.json")) {
++                    Label("Share JSON", systemImage: "doc.text")
++                }
++            } header: {
++                Text("All saved profiles and weekly switches")
++            } footer: {
++                Text("CSV aligns schedules by local clock time. JSON keeps original start times. Both include paused switches. These files contain private therapy settings. Share only with a trusted recipient.")
++            }
++        }
++        .navigationTitle("Export All Profiles")
++    }
++}
++
++private struct ClayProfileComparison: View {
++    let profiles: [TherapyProfile]
++
++    private struct Segment {
++        let start: TimeInterval
++        let value: String
++    }
++
++    private struct Schedule {
++        let label: String
++        let zone: String
++        let segments: [Segment]
++
++        func value(at time: TimeInterval) -> String {
++            segments.last(where: { $0.start <= time })?.value ?? "—"
++        }
++    }
++
++    private func number(_ n: Double) -> String {
++        n.formatted(.number.grouping(.never).precision(.fractionLength(0...8)))
++    }
++
++    private func glucoseUnit(_ unit: LoopUnit) -> String {
++        unit.unitString.hasPrefix("mmol") ? "mmol/L" : "mg/dL"
++    }
++
++    private func schedules(_ profile: TherapyProfile) -> [Schedule] {
++        let b = profile.basalRateSchedule
++        let c = profile.carbRatioSchedule
++        let i = profile.insulinSensitivitySchedule
++        let g = profile.glucoseTargetRangeSchedule
++        return [
++            Schedule(label: "Basal", zone: b.timeZone.identifier, segments: b.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " U/h")
++            }),
++            Schedule(label: "Carb ratio", zone: c.timeZone.identifier, segments: c.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " g/U")
++            }),
++            Schedule(label: "Sensitivity", zone: i.timeZone.identifier, segments: i.items.map {
++                Segment(start: $0.startTime, value: number($0.value) + " " + glucoseUnit(i.unit) + "/U")
++            }),
++            Schedule(label: "Target", zone: g.timeZone.identifier, segments: g.items.map {
++                let range = number($0.value.minValue) + "–" + number($0.value.maxValue)
++                return Segment(start: $0.startTime, value: range + " " + glucoseUnit(g.unit))
++            })
++        ]
++    }
++
++    private func clock(_ seconds: TimeInterval) -> String {
++        String(format: "%02d:%02d", Int(seconds) / 3600, Int(seconds) % 3600 / 60)
++    }
++
++    var body: some View {
++        let matrix = profiles.map { schedules($0) }
++        let all = matrix.flatMap { $0 }
++        let starts = Set(all.flatMap { $0.segments.map(\.start) } + [0]).sorted()
++        let showZones = Set(all.map(\.zone)).count > 1
++        List {
++            Text("Stored schedules by local clock time. Differences include units and time zones. Temporary overrides are excluded.")
++                .font(.footnote)
++            ForEach(starts.indices, id: \.self) { index in
++                let time = starts[index]
++                let end = index + 1 < starts.count ? starts[index + 1] : 86400
++                Section(header: Text(clock(time) + " – " + clock(end))) {
++                    ForEach(0..<4, id: \.self) { column in
++                        comparison(matrix.map { $0[column] }, at: time, showZones: showZones)
++                    }
++                }
++            }
++        }
++        .navigationTitle("Compare Profiles")
++    }
++
++    private func comparison(_ schedules: [Schedule], at time: TimeInterval, showZones: Bool) -> some View {
++        let values = schedules.map { $0.value(at: time) + (showZones ? " · " + $0.zone : "") }
++        let changed = Set(values).count > 1
++        return VStack(alignment: .leading, spacing: 5) {
++            Text((schedules.first?.label ?? "") + (changed ? " · Different" : " · Same"))
++                .font(.headline)
++                .foregroundColor(changed ? .accentColor : .secondary)
++            ForEach(profiles.indices, id: \.self) { index in
++                Text(profiles[index].name + "   " + values[index]).monospacedDigit()
++            }
++        }
++    }
++}
+ 
+ public struct TherapyProfilesView: View {
+     @ObservedObject public var viewModel: TherapyProfilesViewModel
+@@ -32,6 +289,11 @@ public struct TherapyProfilesView: View {
+         ZStack {
+             NavigationStack {
+                 List {
++                    if viewModel.profiles.count > 1 {
++                        NavigationLink("Compare Profiles") {
++                            ClayProfileComparison(profiles: viewModel.profiles)
++                        }
++                    }
+                     Section(footer: Text(String(format: LocalizedString("%1$@ doses with the profile marked with a checkmark. Tap a profile to review, edit, activate, rename or delete it.", comment: "Profiles list footer (1: app name)"), appName))) {
+                         ForEach(viewModel.profiles, id: \.name) { profile in
+                             NavigationLink(destination: TherapyProfileView(viewModel: viewModel, profileName: profile.name)) {
+@@ -60,6 +322,13 @@ public struct TherapyProfilesView: View {
+                         .onMove(perform: viewModel.moveProfiles)
+                     }
+                     scheduledSwitchesSection
++                    if !viewModel.profiles.isEmpty {
++                        Section {
++                            NavigationLink("Export All Profiles") {
++                                ClayProfileExportView(model: viewModel)
++                            }
++                        }
++                    }
+                 }
+                 .insetGroupedListStyle()
+                 .navigationBarItems(
