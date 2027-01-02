@@ -24,6 +24,25 @@ if ! git apply --reverse --check "$overlay" 2>/dev/null; then
     git apply "$overlay"
 fi
 git apply --reverse --check "$overlay"
+if [[ "$lane" == Testing ]]; then
+    macro=Customizations/MacroEntry
+    view=Loop/Loop/Views/CarbEntryView.swift
+    if ! git apply --reverse --check "$macro/Simulator.patch" 2>/dev/null; then
+        git apply --check "$macro/Simulator.patch"
+        test -r "$macro/Macro.swift" && test -r "$macro/MacroPanel.swift" || exit 1
+        git apply "$macro/Simulator.patch"
+        {
+            printf '\n#if DEBUG\n'
+            cat "$macro/Macro.swift"
+            printf '\n'
+            cat "$macro/MacroPanel.swift"
+            printf '\n#endif\n'
+        } >> "$view"
+    fi
+    git apply --reverse --check "$macro/Simulator.patch"
+    grep -q '^struct MacroMeal:' "$view"
+    grep -q '^struct MacroPanel:' "$view"
+fi
 case "${1:-build}" in
   prepare) echo "Prepared $lane. Open LoopWorkspace.xcworkspace." ;;
   build)
