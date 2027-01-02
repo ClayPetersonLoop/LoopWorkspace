@@ -1,0 +1,95 @@
+diff --git a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
+index d436c5d..290ebda 100644
+--- a/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
++++ b/Loop/LoopCore/Managers/LoopAlgorithmSupport.swift
+@@ -333,6 +333,15 @@ public extension StoredDataAlgorithmInput {
+         let dosesWithModel = doses.map { $0.simpleDose(with: insulinModel(for: $0.insulinType)) }
+ 
+         let recommendationInsulinModel = insulinModel(for: pumpInsulinType ?? .novolog)
++        #if DEBUG
++        // Relative seconds only. Never dump DoseEntry or device identifiers.
++        let diagnosticType = pumpInsulinType.map { String(describing: $0) } ?? "unset(default novolog)"
++        let diagnosticEnd = doses.map { $0.endDate }.max()?.timeIntervalSince(baseTime)
++        NSLog("[ClayDiag] input %@", "type=\(diagnosticType) duration_s=\(recommendationInsulinModel.effectDuration) normalizedCount=\(doses.count) latestEnd_s=\(String(describing: diagnosticEnd))")
++        for entry in doses.suffix(4) {
++            NSLog("[ClayDiag] normalized %@", "kind=\(entry.type) start_s=\(entry.startDate.timeIntervalSince(baseTime)) end_s=\(entry.endDate.timeIntervalSince(baseTime))")
++        }
++        #endif
+ 
+         let recommendationEffectInterval = DateInterval(
+             start: baseTime,
+diff --git a/LoopAlgorithm/Sources/LoopAlgorithm/Insulin/DoseMath.swift b/LoopAlgorithm/Sources/LoopAlgorithm/Insulin/DoseMath.swift
+index 465673a..b60c177 100644
+--- a/LoopAlgorithm/Sources/LoopAlgorithm/Insulin/DoseMath.swift
++++ b/LoopAlgorithm/Sources/LoopAlgorithm/Insulin/DoseMath.swift
+@@ -118,6 +118,9 @@ extension InsulinCorrection {
+ /// - Returns: The insulin correction in units
+ private func insulinCorrectionUnits(fromValue: Double, toValue: Double, effectedSensitivity: Double) -> Double {
+     guard effectedSensitivity > 0 else {
++        #if DEBUG
++        NSLog("[ClayDiag] FAIL %@", "negative-sensitivity")
++        #endif
+         preconditionFailure("Negative effected sensitivity: \(effectedSensitivity)")
+     }
+ 
+@@ -205,8 +208,18 @@ extension Array where Element: GlucoseValue {
+         var effectedSensitivityAtMinGlucose: Double?
+ 
+         let unit = LoopUnit.milligramsPerDeciliter
++        #if DEBUG
++        func relativeSeconds(_ timestamp: Date?) -> String {
++            guard let timestamp = timestamp else { return "none" }
++            return String(timestamp.timeIntervalSince(date))
++        }
++        NSLog("[ClayDiag] correction %@", "duration_s=\(model.effectDuration) points=\(self.count) prediction_s=\(relativeSeconds(self.first?.startDate))...\(relativeSeconds(self.last?.startDate)) isf_s=\(relativeSeconds(insulinSensitivity.first?.startDate))...\(relativeSeconds(insulinSensitivity.last?.endDate)) segments=\(insulinSensitivity.count)")
++        #endif
+ 
+         guard self.count > 0 else {
++            #if DEBUG
++            NSLog("[ClayDiag] FAIL %@", "empty-prediction")
++            #endif
+             preconditionFailure("Unable to compute correction for empty glucose array")
+         }
+ 
+@@ -214,6 +227,9 @@ extension Array where Element: GlucoseValue {
+         // insulin to bring a predicted glucose of 200 down to range within 30 minutes, so we assert that the
+         // prediction includes values out to the end of insulin activity.
+         guard self.last!.startDate >= date.addingTimeInterval(model.effectDuration) else {
++            #if DEBUG
++            NSLog("[ClayDiag] FAIL %@", "short-prediction")
++            #endif
+             preconditionFailure("Minimization method requires that glucose prediction covers at least the insulin effect duration.")
+         }
+ 
+@@ -241,6 +257,9 @@ extension Array where Element: GlucoseValue {
+             // forecast that crosses a target-band boundary is corrected to the band
+             // in effect at each point.
+             guard let correctionRangeItem = correctionRange.closestPrior(to: prediction.startDate) else {
++                #if DEBUG
++                NSLog("[ClayDiag] FAIL %@", "target-gap point_s=\(relativeSeconds(prediction.startDate))")
++                #endif
+                 preconditionFailure("Correction range must cover prediction: \(prediction.startDate)")
+             }
+ 
+@@ -267,6 +286,9 @@ extension Array where Element: GlucoseValue {
+             }
+ 
+             guard let isfEnd, isfEnd >= prediction.startDate.timeIntervalSince(date) else {
++                #if DEBUG
++                NSLog("[ClayDiag] FAIL %@", "sensitivity-gap point_s=\(relativeSeconds(prediction.startDate)) covered_s=\(String(describing: isfEnd))")
++                #endif
+                 preconditionFailure("Sensitivity timeline must cover date: \(prediction.startDate)")
+             }
+ 
+@@ -293,6 +315,11 @@ extension Array where Element: GlucoseValue {
+         }
+ 
+         // Choose either the minimum glucose or eventual glucose as the correction delta
++        #if DEBUG
++        if minGlucose == nil || eventualGlucose == nil {
++            NSLog("[ClayDiag] FAIL missing prediction extrema")
++        }
++        #endif
+         let minGlucoseTargets = correctionRange.closestPrior(to: minGlucose.startDate)!.value
+         let eventualGlucoseTargets = correctionRange.closestPrior(to: eventualGlucose.startDate)!.value
+ 
