@@ -1,0 +1,64 @@
+--- a/Loop/Loop/View Controllers/StatusTableViewController.swift
++++ b/Loop/Loop/View Controllers/StatusTableViewController.swift
+@@ -542,6 +542,20 @@
+ 
+             // Glucose
+             if let glucoseSamples = glucoseSamples {
++                #if DEBUG
++                if ProcessInfo.processInfo.arguments.contains("-TraceGlucoseSources") {
++                    let recent = glucoseSamples.sorted { $0.startDate < $1.startDate }.suffix(24)
++                    var sources = [String]()
++                    if let last = recent.last {
++                        for sample in recent {
++                            let key = sample.provenanceIdentifier + "|" + (sample.device?.name ?? "")
++                            if !sources.contains(key) { sources.append(key) }
++                            let offset = Int(sample.startDate.timeIntervalSince(last.startDate))
++                            print("QA-001 t=\(offset)s source=\(sources.firstIndex(of: key) ?? -1) displayOnly=\(sample.isDisplayOnly)")
++                        }
++                    }
++                }
++                #endif
+                 self.statusCharts.setGlucoseValues(glucoseSamples)
+             }
+             if (automaticDosingEnabled || !FeatureFlags.simpleBolusCalculatorEnabled), let predictedGlucoseValues = predictedGlucoseValues {
+--- a/Loop/Loop/View Models/BolusEntryViewModel.swift
++++ b/Loop/Loop/View Models/BolusEntryViewModel.swift
+@@ -62,6 +62,9 @@
+         case recommendationChanged
+         case maxBolusExceeded
+         case bolusTooSmall
++        #if DEBUG
++        case checkoutPreview
++        #endif
+         case noPumpManagerConfigured
+         case noMaxBolusConfigured
+         case carbEntryPersistenceFailure
+@@ -369,6 +372,12 @@
+             }
+         }
+ 
++        #if DEBUG
++        if amountToDeliver > 0 && ProcessInfo.processInfo.arguments.contains("-PreviewBolusOnly") {
++            presentAlert(.checkoutPreview)
++            return false
++        }
++        #endif
+         // Authenticate the bolus before saving anything
+         if amountToDeliver > 0 {
+             let message = String(format: NSLocalizedString("Authenticate to Bolus %@ Units", comment: "The message displayed during a device authentication prompt for bolus specification"), amountToDeliverString)
+--- a/Loop/Loop/Views/BolusEntryView.swift
++++ b/Loop/Loop/Views/BolusEntryView.swift
+@@ -383,6 +383,13 @@
+ 
+     private func alert(for alert: BolusEntryViewModel.Alert) -> SwiftUI.Alert {
+         switch alert {
++        #if DEBUG
++        case .checkoutPreview:
++            return SwiftUI.Alert(
++                title: Text("Checkout preview only"),
++                message: Text("Stopped before authentication. No entry saved or insulin delivered.")
++            )
++        #endif
+         case .recommendationChanged:
+             return SwiftUI.Alert(
+                 title: Text("Bolus Recommendation Updated", comment: "Alert title for an updated bolus recommendation"),
