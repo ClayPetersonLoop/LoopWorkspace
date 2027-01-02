@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+prepare_windows() {
+    if [[ "$lane" == Testing ]]; then
+        /usr/bin/python3 Customizations/CarbWindowing/prepare.py
+    fi
+}
 lane=$(cat Customizations/lane.txt)
 case "$lane" in
   Testing|Display) ;;
@@ -25,8 +30,9 @@ if ! git apply --reverse --check "$overlay" 2>/dev/null; then
 fi
 git apply --reverse --check "$overlay"
 case "${1:-build}" in
-  prepare) echo "Prepared $lane. Open LoopWorkspace.xcworkspace." ;;
+  prepare) prepare_windows; echo "Prepared $lane. Open LoopWorkspace.xcworkspace." ;;
   build)
+    prepare_windows
     xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/.derived-$lane" -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build ;;
   *) exit 2 ;;
 esac
